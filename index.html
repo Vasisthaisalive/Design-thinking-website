@@ -1,0 +1,2457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fiber & Form — Design Thinking Documentation</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --jute: #C4A35A;
+    --jute-light: #E8D5A3;
+    --jute-dark: #8B6914;
+    --earth: #5C4033;
+    --earth-light: #8D6E63;
+    --green: #2E7D32;
+    --green-light: #66BB6A;
+    --cream: #FAF6ED;
+    --dark: #1A1209;
+    --mid: #3D2B1F;
+    --text: #2C1810;
+    --muted: #7A6252;
+    --border: #D4C4A8;
+    --white: #FFFFFF;
+    --accent: #D4500A;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+  /* ═══ NAV ═══ */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: rgba(26,18,9,0.97);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(196,163,90,0.3);
+    padding: 0 2rem;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 60px;
+  }
+
+  .nav-brand {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem; font-weight: 700;
+    color: var(--jute);
+    letter-spacing: 0.05em;
+    text-decoration: none;
+  }
+
+  .nav-links {
+    display: flex; gap: 0.2rem; list-style: none;
+    overflow-x: auto; -webkit-overflow-scrolling: touch;
+  }
+
+  .nav-links a {
+    color: rgba(255,255,255,0.6);
+    text-decoration: none;
+    font-size: 0.72rem; font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.4rem 0.6rem;
+    border-radius: 4px;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .nav-links a:hover { color: var(--jute); background: rgba(196,163,90,0.1); }
+
+  /* ═══ HERO ═══ */
+  #home {
+    min-height: 100vh;
+    background: var(--dark);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    position: relative; overflow: hidden;
+    padding: 80px 2rem 4rem;
+    text-align: center;
+  }
+
+  .hero-texture {
+    position: absolute; inset: 0;
+    background-image:
+      radial-gradient(ellipse 80% 60% at 50% 40%, rgba(196,163,90,0.12) 0%, transparent 70%),
+      repeating-linear-gradient(0deg, transparent, transparent 60px, rgba(196,163,90,0.03) 60px, rgba(196,163,90,0.03) 61px),
+      repeating-linear-gradient(90deg, transparent, transparent 60px, rgba(196,163,90,0.03) 60px, rgba(196,163,90,0.03) 61px);
+  }
+
+  .hero-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem; letter-spacing: 0.25em;
+    color: var(--jute);
+    text-transform: uppercase;
+    margin-bottom: 2rem;
+    padding: 0.4rem 1.2rem;
+    border: 1px solid rgba(196,163,90,0.4);
+    border-radius: 100px;
+    display: inline-block;
+    position: relative; z-index: 1;
+  }
+
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3rem, 8vw, 7rem);
+    font-weight: 900; line-height: 0.95;
+    color: var(--white);
+    position: relative; z-index: 1;
+    margin-bottom: 1rem;
+  }
+
+  .hero-title span { color: var(--jute); font-style: italic; }
+
+  .hero-subtitle {
+    font-size: 1.1rem; color: rgba(255,255,255,0.5);
+    max-width: 600px; line-height: 1.7;
+    position: relative; z-index: 1;
+    margin: 1.5rem auto;
+  }
+
+  .hero-stats {
+    display: flex; gap: 3rem; margin: 3rem 0;
+    position: relative; z-index: 1;
+    flex-wrap: wrap; justify-content: center;
+  }
+
+  .hero-stat { text-align: center; }
+  .hero-stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.5rem; font-weight: 700; color: var(--jute);
+    display: block;
+  }
+  .hero-stat-label {
+    font-size: 0.75rem; color: rgba(255,255,255,0.4);
+    letter-spacing: 0.1em; text-transform: uppercase;
+  }
+
+  .hero-scroll {
+    position: absolute; bottom: 2rem;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem; color: rgba(255,255,255,0.3);
+    letter-spacing: 0.2em; text-transform: uppercase;
+    animation: pulse 2s infinite;
+    z-index: 1;
+  }
+
+  @keyframes pulse { 0%,100%{opacity:0.3} 50%{opacity:1} }
+
+  /* ═══ SECTIONS ═══ */
+  section { padding: 6rem 2rem; }
+
+  .section-inner { max-width: 1100px; margin: 0 auto; }
+
+  .section-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem; letter-spacing: 0.3em; text-transform: uppercase;
+    color: var(--jute-dark); margin-bottom: 1rem;
+    display: flex; align-items: center; gap: 1rem;
+  }
+
+  .section-label::after {
+    content: ''; flex: 1; height: 1px; background: var(--border);
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 700; color: var(--dark);
+    line-height: 1.15; margin-bottom: 1rem;
+  }
+
+  .section-desc {
+    font-size: 1rem; color: var(--muted); max-width: 640px;
+    line-height: 1.8; margin-bottom: 3rem;
+  }
+
+  /* ═══ PROBLEM CANVAS ═══ */
+  #problem { background: var(--dark); }
+  #problem .section-title { color: var(--white); }
+  #problem .section-label { color: var(--jute); }
+  #problem .section-label::after { background: rgba(196,163,90,0.2); }
+  #problem .section-desc { color: rgba(255,255,255,0.5); }
+
+  .canvas-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: auto auto;
+    gap: 1px;
+    background: rgba(196,163,90,0.2);
+    border: 1px solid rgba(196,163,90,0.2);
+    border-radius: 12px; overflow: hidden;
+  }
+
+  .canvas-cell {
+    background: rgba(255,255,255,0.04);
+    padding: 2rem;
+    transition: background 0.3s;
+  }
+
+  .canvas-cell:hover { background: rgba(196,163,90,0.08); }
+
+  .canvas-cell.wide { grid-column: span 3; }
+  .canvas-cell.double { grid-column: span 2; }
+
+  .canvas-icon { font-size: 2rem; margin-bottom: 1rem; }
+
+  .canvas-cell h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem; color: var(--jute);
+    margin-bottom: 0.8rem;
+  }
+
+  .canvas-cell p, .canvas-cell li {
+    font-size: 0.88rem; color: rgba(255,255,255,0.6);
+    line-height: 1.7;
+  }
+
+  .canvas-cell ul { padding-left: 1.2rem; }
+  .canvas-cell li { margin-bottom: 0.3rem; }
+
+  .pov-box {
+    background: rgba(196,163,90,0.12);
+    border: 1px solid rgba(196,163,90,0.3);
+    border-radius: 8px; padding: 2rem; margin-top: 2rem;
+  }
+
+  .pov-box p {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem; color: var(--jute-light);
+    line-height: 1.7; font-style: italic;
+  }
+
+  /* ═══ EMPATHY ═══ */
+  #empathy { background: var(--cream); }
+
+  .empathy-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+  }
+
+  .empathy-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 12px; padding: 2rem;
+    position: relative; overflow: hidden;
+  }
+
+  .empathy-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 4px;
+  }
+
+  .empathy-card.says::before { background: #E53935; }
+  .empathy-card.thinks::before { background: #1E88E5; }
+  .empathy-card.does::before { background: #43A047; }
+  .empathy-card.feels::before { background: #FB8C00; }
+
+  .empathy-card h3 {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.8rem; letter-spacing: 0.2em; text-transform: uppercase;
+    margin-bottom: 1.2rem; color: var(--muted);
+  }
+
+  .empathy-card.says h3 { color: #E53935; }
+  .empathy-card.thinks h3 { color: #1E88E5; }
+  .empathy-card.does h3 { color: #43A047; }
+  .empathy-card.feels h3 { color: #FB8C00; }
+
+  .empathy-quote {
+    font-size: 0.9rem; color: var(--text);
+    line-height: 1.7; font-style: italic;
+    border-left: 3px solid var(--border);
+    padding-left: 1rem; margin-bottom: 0.5rem;
+  }
+
+  .empathy-item {
+    font-size: 0.88rem; color: var(--muted);
+    line-height: 1.6; padding: 0.3rem 0;
+    border-bottom: 1px solid rgba(0,0,0,0.05);
+  }
+
+  .insight-box {
+    background: var(--dark); border-radius: 12px;
+    padding: 2rem; margin-top: 2rem; color: white;
+  }
+
+  .insight-box h3 {
+    font-family: 'Playfair Display', serif;
+    color: var(--jute); margin-bottom: 1rem; font-size: 1.1rem;
+  }
+
+  .insight-tag {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    font-size: 0.82rem; color: rgba(255,255,255,0.7);
+    background: rgba(196,163,90,0.15);
+    border: 1px solid rgba(196,163,90,0.25);
+    border-radius: 100px; padding: 0.3rem 0.8rem;
+    margin: 0.25rem;
+  }
+
+  /* ═══ PERSONA ═══ */
+  #persona { background: #F5F0E8; }
+
+  .persona-layout {
+    display: grid; grid-template-columns: 300px 1fr; gap: 3rem;
+    align-items: start;
+  }
+
+  .persona-card {
+    background: var(--dark);
+    border-radius: 16px; padding: 2rem;
+    text-align: center; position: static;
+  }
+
+  .persona-avatar {
+    width: 100px; height: 100px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--jute), var(--earth));
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 2.5rem; color: white;
+    margin: 0 auto 1.5rem;
+  }
+
+  .persona-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem; color: white; margin-bottom: 0.3rem;
+  }
+
+  .persona-role { font-size: 0.85rem; color: var(--jute-light); margin-bottom: 2rem; }
+
+  .persona-meta { text-align: left; }
+
+  .persona-meta-item {
+    display: flex; justify-content: space-between;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    font-size: 0.82rem;
+  }
+
+  .persona-meta-item .label { color: rgba(255,255,255,0.4); }
+  .persona-meta-item .value { color: var(--jute-light); font-weight: 500; }
+
+  .persona-quote {
+    margin-top: 1.5rem;
+    background: rgba(196,163,90,0.15);
+    border-radius: 8px; padding: 1rem;
+    font-style: italic; font-size: 0.85rem;
+    color: rgba(255,255,255,0.7);
+    border-left: 3px solid var(--jute);
+  }
+
+  .persona-sections { display: flex; flex-direction: column; gap: 1.5rem; }
+
+  .persona-section {
+    background: white; border-radius: 12px; padding: 1.5rem;
+    border: 1px solid var(--border);
+  }
+
+  .persona-section h3 {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.72rem; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--jute-dark); margin-bottom: 1rem;
+  }
+
+  .persona-section ul { padding-left: 1.2rem; }
+  .persona-section li { font-size: 0.9rem; color: var(--muted); line-height: 1.7; margin-bottom: 0.25rem; }
+
+  /* ═══ JOURNEY ═══ */
+  #journey { background: white; }
+
+  .journey-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+
+  .journey-table th {
+    background: var(--dark); color: var(--jute-light);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.68rem; letter-spacing: 0.15em; text-transform: uppercase;
+    padding: 1rem; text-align: left;
+    border: 1px solid rgba(196,163,90,0.2);
+  }
+
+  .journey-table td {
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--border);
+    vertical-align: top; color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .journey-table tr:hover td { background: rgba(196,163,90,0.05); }
+
+  .journey-table .row-label {
+    font-weight: 600; color: var(--earth);
+    font-size: 0.78rem; text-transform: uppercase;
+    letter-spacing: 0.05em;
+    background: #FAF6ED;
+    white-space: nowrap;
+  }
+
+  .emotion-pill {
+    display: inline-block;
+    padding: 0.2rem 0.7rem; border-radius: 100px;
+    font-size: 0.78rem; font-weight: 500;
+  }
+
+  .e-stressed { background: #FFEBEE; color: #C62828; }
+  .e-neutral { background: #E8F5E9; color: #2E7D32; }
+  .e-frustrated { background: #FFF3E0; color: #E65100; }
+  .e-positive { background: #E8F5E9; color: #1B5E20; }
+  .e-mixed { background: #E3F2FD; color: #1565C0; }
+
+  .opportunity-tag {
+    display: inline-block; font-size: 0.78rem;
+    background: rgba(196,163,90,0.15); color: var(--earth);
+    border-radius: 4px; padding: 0.2rem 0.5rem; margin: 0.15rem 0;
+  }
+
+  /* ═══ ROOT CAUSE ═══ */
+  #rootcause { background: var(--cream); }
+
+  .whys-container { display: flex; flex-direction: column; gap: 2rem; }
+
+  .why-thread {
+    background: white; border-radius: 12px;
+    border: 1px solid var(--border); overflow: hidden;
+  }
+
+  .why-thread-header {
+    background: var(--dark); padding: 1rem 1.5rem;
+    display: flex; align-items: center; gap: 1rem;
+  }
+
+  .why-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem; font-weight: 900;
+    color: var(--jute); opacity: 0.5;
+  }
+
+  .why-problem {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem; color: white; font-weight: 600;
+  }
+
+  .why-chain {
+    display: flex; align-items: stretch;
+    overflow-x: auto; padding: 1.5rem;
+    gap: 0;
+  }
+
+  .why-step {
+    min-width: 180px;
+    background: #FAF6ED;
+    border: 1px solid var(--border);
+    border-radius: 8px; padding: 1rem;
+    font-size: 0.83rem; color: var(--text);
+    line-height: 1.5; position: relative;
+    flex-shrink: 0;
+  }
+
+  .why-arrow {
+    display: flex; align-items: center; padding: 0 0.5rem;
+    color: var(--jute); font-size: 1.2rem; flex-shrink: 0;
+  }
+
+  .why-root {
+    min-width: 180px;
+    background: var(--dark);
+    border-radius: 8px; padding: 1rem;
+    font-size: 0.83rem; color: var(--jute-light);
+    line-height: 1.5; flex-shrink: 0;
+  }
+
+  /* ═══ HMW ═══ */
+  #hmw { background: var(--dark); }
+  #hmw .section-title { color: white; }
+  #hmw .section-label { color: var(--jute); }
+  #hmw .section-label::after { background: rgba(196,163,90,0.2); }
+  #hmw .section-desc { color: rgba(255,255,255,0.5); }
+
+  .hmw-selected {
+    background: rgba(196,163,90,0.12);
+    border: 1px solid rgba(196,163,90,0.3);
+    border-radius: 12px; padding: 2rem; margin-bottom: 2rem;
+  }
+
+  .hmw-selected h3 {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem; color: var(--jute); letter-spacing: 0.2em;
+    text-transform: uppercase; margin-bottom: 1rem;
+  }
+
+  .hmw-selected-q {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem; color: white; line-height: 1.5;
+    font-style: italic;
+  }
+
+  .hmw-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1rem;
+  }
+
+  .hmw-item {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 10px; padding: 1.2rem 1.5rem;
+    font-size: 0.9rem; color: rgba(255,255,255,0.65);
+    line-height: 1.6; transition: all 0.2s;
+  }
+
+  .hmw-item:hover {
+    background: rgba(196,163,90,0.08);
+    border-color: rgba(196,163,90,0.3);
+    color: white;
+  }
+
+  .hmw-item .num {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem; color: var(--jute); margin-bottom: 0.5rem;
+  }
+
+  .hmw-item.selected {
+    background: rgba(196,163,90,0.15);
+    border-color: var(--jute);
+    color: white;
+  }
+
+  /* ═══ IDEATION ═══ */
+  #ideation { background: #F5F0E8; }
+
+  .idea-funnel {
+    display: grid; gap: 2rem;
+  }
+
+  .funnel-stage {
+    background: white; border-radius: 12px;
+    border: 1px solid var(--border); overflow: hidden;
+  }
+
+  .funnel-header {
+    padding: 1.2rem 1.5rem;
+    display: flex; align-items: center; gap: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .funnel-stage.s108 .funnel-header { background: #FFF8E1; }
+  .funnel-stage.s10 .funnel-header { background: #E8F5E9; }
+  .funnel-stage.s3 .funnel-header { background: #E3F2FD; }
+  .funnel-stage.s1 .funnel-header { background: linear-gradient(135deg, #8B6914, #C4A35A); }
+
+  .funnel-badge {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem; font-weight: 900;
+    min-width: 60px;
+  }
+
+  .s108 .funnel-badge { color: #F57F17; }
+  .s10 .funnel-badge { color: #2E7D32; }
+  .s3 .funnel-badge { color: #1565C0; }
+  .s1 .funnel-badge { color: white; }
+
+  .funnel-header-text h3 {
+    font-weight: 600; font-size: 1rem; color: var(--dark);
+  }
+
+  .s1 .funnel-header-text h3 { color: white; }
+
+  .funnel-header-text p { font-size: 0.82rem; color: var(--muted); }
+  .s1 .funnel-header-text p { color: rgba(255,255,255,0.7); }
+
+  .funnel-body { padding: 1.5rem; }
+
+  .idea-tags { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+  .idea-tag {
+    font-size: 0.8rem; padding: 0.35rem 0.8rem;
+    border-radius: 100px; border: 1px solid var(--border);
+    color: var(--muted); background: var(--cream);
+  }
+
+  .idea-tag.tech { border-color: #90CAF9; background: #E3F2FD; color: #1565C0; }
+  .idea-tag.policy { border-color: #A5D6A7; background: #E8F5E9; color: #1B5E20; }
+  .idea-tag.finance { border-color: #FFE082; background: #FFF8E1; color: #F57F17; }
+  .idea-tag.infra { border-color: #FFAB91; background: #FBE9E7; color: #BF360C; }
+
+  .top3-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1rem; }
+
+  .top3-card {
+    background: white; border: 1px solid var(--border);
+    border-radius: 10px; padding: 1.2rem; text-align: center;
+  }
+
+  .top3-card .rank {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem; font-weight: 900; color: var(--jute);
+  }
+
+  .top3-card h4 { font-size: 0.9rem; font-weight: 600; margin: 0.5rem 0 0.3rem; }
+  .top3-card p { font-size: 0.8rem; color: var(--muted); line-height: 1.5; }
+
+  .winner-card {
+    background: var(--dark); border-radius: 12px; padding: 2.5rem;
+    text-align: center; border: 2px solid var(--jute);
+    position: relative; overflow: hidden;
+  }
+
+  .winner-card::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at center, rgba(196,163,90,0.12) 0%, transparent 70%);
+  }
+
+  .winner-card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem; color: var(--jute); margin-bottom: 0.5rem;
+    position: relative;
+  }
+
+  .winner-card p { color: rgba(255,255,255,0.65); font-size: 0.95rem; line-height: 1.7; position: relative; }
+
+  /* ═══ BRAINWRITING ═══ */
+  #brainwriting { background: white; }
+
+  .scamper-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+
+  .scamper-card {
+    background: var(--cream); border: 1px solid var(--border);
+    border-radius: 12px; padding: 1.5rem; position: relative; overflow: hidden;
+  }
+
+  .scamper-letter {
+    position: absolute; right: 1rem; top: 0.5rem;
+    font-family: 'Playfair Display', serif;
+    font-size: 5rem; font-weight: 900; color: rgba(0,0,0,0.05);
+    line-height: 1;
+  }
+
+  .scamper-badge {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem; letter-spacing: 0.15em;
+    color: var(--jute-dark); background: rgba(196,163,90,0.15);
+    padding: 0.2rem 0.6rem; border-radius: 4px;
+    margin-bottom: 0.7rem; display: inline-block;
+  }
+
+  .scamper-card h3 { font-size: 1rem; font-weight: 600; margin-bottom: 0.8rem; }
+  .scamper-card p { font-size: 0.85rem; color: var(--muted); line-height: 1.7; }
+
+  .brainwrite-sessions { display: flex; flex-direction: column; gap: 1rem; margin-top: 2rem; }
+
+  .session-row {
+    background: var(--cream); border: 1px solid var(--border);
+    border-radius: 10px; overflow: hidden;
+  }
+
+  .session-header {
+    padding: 1rem 1.5rem; cursor: pointer;
+    display: flex; align-items: center; justify-content: space-between;
+    transition: background 0.2s;
+  }
+
+  .session-header:hover { background: rgba(196,163,90,0.1); }
+
+  .session-title { font-weight: 600; font-size: 0.95rem; color: var(--dark); }
+  .session-count {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem; color: var(--jute-dark);
+    background: rgba(196,163,90,0.15); padding: 0.2rem 0.6rem; border-radius: 4px;
+  }
+
+  .session-body {
+    padding: 0 1.5rem; max-height: 0; overflow: hidden;
+    transition: max-height 0.4s ease, padding 0.3s;
+  }
+
+  .session-body.open { max-height: 2000px; padding: 1rem 1.5rem 1.5rem; }
+
+  .ideas-list {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 0.75rem;
+  }
+
+  .idea-item {
+    background: white; border: 1px solid var(--border);
+    border-radius: 8px; padding: 0.9rem 1rem;
+  }
+
+  .idea-item h4 { font-size: 0.88rem; font-weight: 600; margin-bottom: 0.3rem; }
+  .idea-item p { font-size: 0.8rem; color: var(--muted); line-height: 1.5; }
+
+  .idea-badge {
+    font-size: 0.68rem; display: inline-flex; align-items: center;
+    gap: 0.3rem; margin-top: 0.5rem;
+    padding: 0.15rem 0.5rem; border-radius: 4px;
+    background: rgba(196,163,90,0.15); color: var(--jute-dark);
+  }
+
+  /* ═══ PROTOTYPE / MSP ═══ */
+  #prototype { background: var(--dark); }
+  #prototype .section-title { color: white; }
+  #prototype .section-label { color: var(--jute); }
+  #prototype .section-label::after { background: rgba(196,163,90,0.2); }
+  #prototype .section-desc { color: rgba(255,255,255,0.5); }
+
+  .proto-hero {
+    background: rgba(196,163,90,0.08);
+    border: 1px solid rgba(196,163,90,0.3);
+    border-radius: 16px; padding: 3rem; text-align: center;
+    margin-bottom: 3rem;
+  }
+
+  .proto-hero h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.5rem; color: var(--jute);
+    margin-bottom: 0.5rem;
+  }
+
+  .proto-hero .acronym {
+    display: flex; justify-content: center; gap: 3rem;
+    margin: 2rem 0;
+    flex-wrap: wrap;
+  }
+
+  .acronym-item { text-align: center; }
+  .acronym-item .letter {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem; font-weight: 900; color: var(--jute);
+    display: block;
+  }
+  .acronym-item .word { font-size: 0.75rem; color: rgba(255,255,255,0.5); letter-spacing: 0.1em; }
+
+  .proto-features { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.5rem; margin-bottom: 2rem; }
+
+  .proto-feature {
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px; padding: 1.5rem;
+    transition: all 0.2s;
+  }
+
+  .proto-feature:hover {
+    background: rgba(196,163,90,0.08);
+    border-color: rgba(196,163,90,0.3);
+  }
+
+  .proto-feature-icon { font-size: 2rem; margin-bottom: 1rem; }
+  .proto-feature h3 { font-size: 1rem; color: var(--jute-light); margin-bottom: 0.5rem; }
+  .proto-feature p { font-size: 0.85rem; color: rgba(255,255,255,0.5); line-height: 1.6; }
+
+  /* ═══ APP MOCKUP ═══ */
+  .app-mockup-section {
+    margin-bottom: 4rem;
+  }
+
+  .app-mockup-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem; letter-spacing: 0.3em; text-transform: uppercase;
+    color: var(--jute); margin-bottom: 0.6rem;
+  }
+
+  .app-mockup-heading {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem; color: white; margin-bottom: 0.5rem;
+  }
+
+  .app-mockup-desc {
+    font-size: 0.9rem; color: rgba(255,255,255,0.45); margin-bottom: 2.5rem;
+    max-width: 560px; line-height: 1.7;
+  }
+
+  .app-mockup-stage {
+    display: flex; gap: 2rem; align-items: flex-start;
+    overflow-x: auto; padding-bottom: 1rem;
+    scrollbar-width: none;
+  }
+  .app-mockup-stage::-webkit-scrollbar { display: none; }
+
+  /* phone frame */
+  .phone-frame {
+    flex-shrink: 0;
+    width: 260px;
+    background: #0E0A05;
+    border-radius: 36px;
+    border: 2px solid rgba(196,163,90,0.4);
+    box-shadow:
+      0 0 0 6px rgba(196,163,90,0.08),
+      0 30px 80px rgba(0,0,0,0.6),
+      inset 0 1px 0 rgba(196,163,90,0.15);
+    overflow: hidden;
+    position: relative;
+  }
+
+  .phone-notch {
+    height: 28px; background: #0E0A05;
+    display: flex; align-items: center; justify-content: center;
+    position: relative; z-index: 2;
+  }
+
+  .phone-notch-pill {
+    width: 80px; height: 8px;
+    background: #1A1209; border-radius: 100px;
+    border: 1px solid rgba(196,163,90,0.2);
+  }
+
+  .phone-screen {
+    background: #120D07;
+    min-height: 520px;
+    display: flex; flex-direction: column;
+    font-family: 'DM Sans', sans-serif;
+    overflow: hidden;
+  }
+
+  /* shared phone screen elements */
+  .ps-header {
+    padding: 0.9rem 1rem 0.7rem;
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid rgba(196,163,90,0.12);
+  }
+
+  .ps-header-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem; color: var(--jute); font-weight: 700;
+  }
+
+  .ps-header-sub {
+    font-size: 0.6rem; color: rgba(255,255,255,0.35);
+    letter-spacing: 0.1em; text-transform: uppercase;
+  }
+
+  .ps-avatar {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--jute), var(--earth));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.65rem; font-weight: 700; color: white;
+  }
+
+  .ps-body { flex: 1; overflow: hidden; padding: 0.8rem; }
+
+  /* MSP dashboard screen */
+  .ps-msp-price-card {
+    background: linear-gradient(135deg, rgba(196,163,90,0.2), rgba(139,105,20,0.15));
+    border: 1px solid rgba(196,163,90,0.35);
+    border-radius: 14px; padding: 1rem; margin-bottom: 0.8rem;
+    text-align: center;
+  }
+
+  .ps-msp-label { font-size: 0.55rem; color: rgba(255,255,255,0.4); letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 0.2rem; }
+  .ps-msp-value { font-family: 'Playfair Display', serif; font-size: 1.8rem; font-weight: 900; color: var(--jute); line-height: 1; }
+  .ps-msp-unit { font-size: 0.6rem; color: rgba(255,255,255,0.4); margin-top: 0.2rem; }
+  .ps-msp-badge {
+    display: inline-flex; align-items: center; gap: 0.3rem;
+    background: rgba(46,125,50,0.25); border: 1px solid rgba(102,187,106,0.4);
+    color: #66BB6A; font-size: 0.55rem; padding: 0.2rem 0.6rem;
+    border-radius: 100px; margin-top: 0.5rem;
+  }
+
+  .ps-section-title { font-size: 0.6rem; color: rgba(255,255,255,0.4); letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 0.5rem; }
+
+  .ps-notification {
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 10px; padding: 0.7rem; margin-bottom: 0.5rem;
+    display: flex; gap: 0.6rem; align-items: flex-start;
+  }
+
+  .ps-notif-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; margin-top: 3px; }
+  .ps-notif-dot.green { background: #66BB6A; }
+  .ps-notif-dot.amber { background: var(--jute); }
+  .ps-notif-dot.blue { background: #64B5F6; }
+
+  .ps-notif-title { font-size: 0.65rem; font-weight: 600; color: rgba(255,255,255,0.85); margin-bottom: 0.15rem; }
+  .ps-notif-text { font-size: 0.58rem; color: rgba(255,255,255,0.4); line-height: 1.4; }
+
+  .ps-bottom-nav {
+    border-top: 1px solid rgba(196,163,90,0.12);
+    padding: 0.6rem 0.5rem 0.8rem;
+    display: flex; justify-content: space-around;
+  }
+
+  .ps-nav-item {
+    display: flex; flex-direction: column; align-items: center; gap: 0.2rem;
+    font-size: 0.5rem; color: rgba(255,255,255,0.3);
+    cursor: pointer;
+  }
+
+  .ps-nav-item.active { color: var(--jute); }
+  .ps-nav-icon { font-size: 1rem; }
+
+  /* procurement screen */
+  .ps-match-card {
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(196,163,90,0.2);
+    border-radius: 10px; padding: 0.7rem; margin-bottom: 0.6rem;
+  }
+
+  .ps-match-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem; }
+  .ps-match-name { font-size: 0.7rem; font-weight: 600; color: rgba(255,255,255,0.85); }
+  .ps-match-status {
+    font-size: 0.5rem; padding: 0.15rem 0.5rem; border-radius: 100px;
+    font-weight: 600;
+  }
+  .ps-match-status.live { background: rgba(46,125,50,0.25); color: #66BB6A; }
+  .ps-match-status.pending { background: rgba(196,163,90,0.2); color: var(--jute); }
+
+  .ps-match-detail { font-size: 0.6rem; color: rgba(255,255,255,0.4); line-height: 1.5; }
+  .ps-match-price { font-size: 0.7rem; color: var(--jute); font-weight: 700; }
+
+  .ps-connect-btn {
+    width: 100%; background: linear-gradient(135deg, var(--jute), var(--jute-dark));
+    border: none; border-radius: 8px; padding: 0.45rem;
+    font-size: 0.6rem; font-weight: 600; color: var(--dark);
+    margin-top: 0.5rem; cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  /* tracker screen */
+  .ps-stock-bar-wrap {
+    background: rgba(255,255,255,0.06); border-radius: 8px;
+    padding: 0.7rem; margin-bottom: 0.6rem;
+  }
+
+  .ps-stock-label { display: flex; justify-content: space-between; margin-bottom: 0.4rem; }
+  .ps-stock-name { font-size: 0.62rem; color: rgba(255,255,255,0.7); }
+  .ps-stock-pct { font-size: 0.62rem; color: var(--jute); font-weight: 700; }
+
+  .ps-bar-track { height: 6px; background: rgba(255,255,255,0.08); border-radius: 100px; overflow: hidden; }
+  .ps-bar-fill { height: 100%; border-radius: 100px; background: linear-gradient(90deg, var(--jute-dark), var(--jute)); }
+
+  .ps-chart-area {
+    background: rgba(196,163,90,0.06); border: 1px solid rgba(196,163,90,0.15);
+    border-radius: 10px; padding: 0.7rem; margin-bottom: 0.7rem;
+  }
+
+  .ps-chart-title { font-size: 0.55rem; color: rgba(255,255,255,0.35); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 0.6rem; }
+
+  /* SVG sparkline inside phone */
+  .ps-sparkline { width: 100%; height: 50px; }
+
+  /* annotation cards beside phones */
+  .phone-annotation {
+    flex-shrink: 0; width: 180px; padding-top: 2rem;
+  }
+
+  .annot-item {
+    background: rgba(196,163,90,0.08); border-left: 2px solid var(--jute);
+    border-radius: 0 8px 8px 0; padding: 0.7rem 0.9rem; margin-bottom: 1rem;
+  }
+
+  .annot-title { font-size: 0.72rem; font-weight: 600; color: var(--jute-light); margin-bottom: 0.3rem; }
+  .annot-text { font-size: 0.68rem; color: rgba(255,255,255,0.45); line-height: 1.5; }
+
+  .phone-label-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.55rem; letter-spacing: 0.15em; text-transform: uppercase;
+    color: rgba(255,255,255,0.3); text-align: center; padding: 0.5rem 0 0.3rem;
+  }
+
+  .testing-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+
+  .testing-card {
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px; padding: 1.5rem;
+  }
+
+  .testing-card h3 { color: var(--jute); font-size: 1rem; margin-bottom: 0.8rem; }
+  .testing-card ul { padding-left: 1.2rem; }
+  .testing-card li { color: rgba(255,255,255,0.6); font-size: 0.87rem; line-height: 1.7; margin-bottom: 0.3rem; }
+
+  /* ═══ TEAM ═══ */
+  #team { background: #F5F0E8; }
+
+  .team-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1.5rem; }
+
+  .team-card {
+    background: white; border: 1px solid var(--border);
+    border-radius: 12px; padding: 1.5rem; text-align: center;
+    transition: all 0.2s;
+  }
+
+  .team-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+  }
+
+  .team-avatar {
+    width: 64px; height: 64px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--jute), var(--earth));
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem; color: white;
+    margin: 0 auto 1rem;
+  }
+
+  .team-name { font-weight: 600; font-size: 1rem; margin-bottom: 0.2rem; }
+  .team-role { font-size: 0.8rem; color: var(--muted); }
+
+  /* ═══ FOOTER ═══ */
+  footer {
+    background: var(--dark); padding: 3rem 2rem;
+    text-align: center;
+    border-top: 1px solid rgba(196,163,90,0.2);
+  }
+
+  footer p { color: rgba(255,255,255,0.3); font-size: 0.85rem; }
+  footer strong { color: var(--jute); }
+
+  /* ═══ UTILS ═══ */
+  .tag-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.8rem; }
+
+  .tag {
+    font-size: 0.72rem; padding: 0.2rem 0.6rem;
+    border-radius: 100px; font-weight: 500;
+  }
+
+  .tag-feasible { background: #E8F5E9; color: #2E7D32; }
+  .tag-sustainable { background: #E3F2FD; color: #1565C0; }
+  .tag-impact { background: #FFEBEE; color: #C62828; }
+  .tag-innovative { background: #F3E5F5; color: #6A1B9A; }
+  .tag-lowcost { background: #FFF8E1; color: #E65100; }
+  .tag-collab { background: #E0F2F1; color: #00695C; }
+  .tag-quick { background: #FCE4EC; color: #AD1457; }
+
+  .divider { height: 1px; background: var(--border); margin: 2rem 0; }
+
+  @media (max-width: 768px) {
+    .canvas-grid { grid-template-columns: 1fr; }
+    .canvas-cell.wide, .canvas-cell.double { grid-column: span 1; }
+    .empathy-grid { grid-template-columns: 1fr; }
+    .persona-layout { grid-template-columns: 1fr; }
+    .persona-card { position: static; }
+    .scamper-grid { grid-template-columns: 1fr; }
+    .proto-features { grid-template-columns: 1fr; }
+    .testing-grid { grid-template-columns: 1fr; }
+    .top3-grid { grid-template-columns: 1fr; }
+    nav { overflow-x: auto; }
+    .nav-links { gap: 0; }
+    .hero-stats { gap: 1.5rem; }
+    .journey-table { font-size: 0.78rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══ NAV ═══ -->
+<nav>
+  <a href="#home" class="nav-brand">Fiber & Form</a>
+  <ul class="nav-links">
+    <li><a href="#problem">Problem</a></li>
+    <li><a href="#empathy">Empathy</a></li>
+          <li><a href="#fieldvisit">Field Visit</a></li>
+    <li><a href="#persona">Persona</a></li>
+    <li><a href="#journey">Journey</a></li>
+    <li><a href="#rootcause">Root Cause</a></li>
+    <li><a href="#hmw">HMW</a></li>
+    <li><a href="#ideation">Ideation</a></li>
+    <li><a href="#brainwriting">Brainwriting</a></li>
+    <li><a href="#prototype">Prototype</a></li>
+    <li><a href="#team">Team</a></li>
+  </ul>
+</nav>
+
+<!-- ═══ HERO ═══ -->
+<section id="home">
+  <div class="hero-texture"></div>
+  <div class="hero-tag">Design Thinking · Mahindra University · 2026</div>
+  <h1 class="hero-title">
+    Reimagining the<br><span>Jute Industry</span><br>by Design.
+  </h1>
+  <p class="hero-subtitle">
+    A complete design thinking journey — from farmer pain points to a Minimum Support Price prototype — exploring how systemic innovation can rescue India's jute ecosystem.
+  </p>
+  <div class="hero-stats">
+    <div class="hero-stat">
+      <span class="hero-stat-num">108</span>
+      <span class="hero-stat-label">Ideas Generated</span>
+    </div>
+    <div class="hero-stat">
+      <span class="hero-stat-num">6</span>
+      <span class="hero-stat-label">Problem Areas</span>
+    </div>
+    <div class="hero-stat">
+      <span class="hero-stat-num">5</span>
+      <span class="hero-stat-label">Empathy Tools</span>
+    </div>
+    <div class="hero-stat">
+      <span class="hero-stat-num">1</span>
+      <span class="hero-stat-label">Final Prototype</span>
+    </div>
+  </div>
+  <p class="hero-scroll">↓ scroll to explore</p>
+</section>
+
+<!-- ═══ PROBLEM CANVAS ═══ -->
+<section id="problem">
+  <div class="section-inner">
+    <div class="section-label">Define Phase</div>
+    <h2 class="section-title">Problem Statement Canvas</h2>
+    <p class="section-desc">Mapping the user, context, pain points, root causes, and impact scale to arrive at a clear, actionable problem definition for the jute manufacturing ecosystem.</p>
+
+    <div class="canvas-grid">
+      <div class="canvas-cell">
+        <div class="canvas-icon">👤</div>
+        <h3>User / Protagonist</h3>
+        <ul>
+          <li>Small-scale Jute Bag Manufacturer</li>
+          <li>Age 40–50, Urban India</li>
+          <li>In-house production + B2B & B2C selling</li>
+          <li>Sources from West Bengal (Andhra Pradesh backup)</li>
+          <li>Medium tech comfort</li>
+        </ul>
+      </div>
+      <div class="canvas-cell">
+        <div class="canvas-icon">🌐</div>
+        <h3>Context & Situation</h3>
+        <ul>
+          <li>Managing end-to-end jute bag production</li>
+          <li>Raw material shortages &amp; rising costs</li>
+          <li>Unstable workforce, ageing machinery</li>
+          <li>Growing demand for eco-friendly products</li>
+          <li>Low awareness of government support schemes</li>
+        </ul>
+      </div>
+      <div class="canvas-cell">
+        <div class="canvas-icon">📋</div>
+        <h3>Evidence Base</h3>
+        <ul>
+          <li>Workers not obligated — leave easily</li>
+          <li>Raw material prices up due to scarcity</li>
+          <li>Older/manual machinery still in use</li>
+          <li>Government support underutilised</li>
+          <li>Both demand and profitability under pressure</li>
+        </ul>
+      </div>
+      <div class="canvas-cell">
+        <div class="canvas-icon">⚡</div>
+        <h3>Pain Points & Needs</h3>
+        <ul>
+          <li>Rising raw material costs crushing margins</li>
+          <li>Workforce instability disrupting production</li>
+          <li>No affordable path to modernise machinery</li>
+          <li>Overdependence on single region (West Bengal)</li>
+          <li>Awareness gap around government schemes</li>
+        </ul>
+      </div>
+      <div class="canvas-cell">
+        <div class="canvas-icon">🔎</div>
+        <h3>Root Causes (5 Whys)</h3>
+        <ul>
+          <li>Jute cultivation declining → raw jute scarce</li>
+          <li>Farmers prefer profitable crops → weak incentives</li>
+          <li>Machinery upgrade too expensive → low margins</li>
+          <li>Workers leave → low-skill, easily replaceable roles</li>
+          <li>Weak industry coordination → fragmented ecosystem</li>
+        </ul>
+      </div>
+      <div class="canvas-cell">
+        <div class="canvas-icon">📊</div>
+        <h3>Impact & Scale</h3>
+        <ul>
+          <li>Decline in efficiency of jute bag manufacturing</li>
+          <li>Jute industry losing competitiveness</li>
+          <li>Supply chain fragility across all manufacturers</li>
+          <li>Risk to millions of jute farming livelihoods</li>
+          <li>Lost opportunity in eco-friendly market growth</li>
+        </ul>
+      </div>
+      <div class="canvas-cell wide">
+        <div class="pov-box">
+          <h3 style="font-family:'Space Mono',monospace;font-size:0.7rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--jute);margin-bottom:1rem;">Point of View Statement</h3>
+          <p>"A <strong style="color:var(--jute)">small-scale jute bag manufacturer</strong> needs a <strong style="color:var(--jute)">stable, affordable, and supported operating environment</strong> because the manufacturer is not limited by demand, but by <strong style="color:var(--jute)">unstable supply, workforce, and system inefficiencies</strong> — while trying to capitalise on growing eco-friendly product demand."</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ EMPATHY ═══ -->
+<section id="empathy">
+  <div class="section-inner">
+    <div class="section-label">Empathy Phase</div>
+    <h2 class="section-title">Empathy Map</h2>
+    <p class="section-desc">Mapping what the Small-Scale Jute Bag Manufacturer <strong>says, thinks, does, and feels</strong> while managing production against raw material shortages, rising costs, and workforce instability.</p>
+
+    <div class="empathy-grid">
+      <div class="empathy-card says">
+        <h3>🗣 Says</h3>
+        <div class="empathy-quote">"Demand is increasing, people are buying more these days."</div>
+        <div class="empathy-quote">"Manpower is my biggest challenge."</div>
+        <div class="empathy-quote">"Raw material prices have increased due to scarcity."</div>
+        <div class="empathy-quote">"We are using older machines."</div>
+        <div class="empathy-quote">"Workers are not obliged to stay, they can leave anytime."</div>
+        <div class="empathy-quote">"Government support exists, but people don't know about it."</div>
+      </div>
+      <div class="empathy-card thinks">
+        <h3>💭 Thinks</h3>
+        <div class="empathy-item">"If raw material prices keep increasing, profits will reduce."</div>
+        <div class="empathy-item">"Upgrading machines could help, but it's expensive."</div>
+        <div class="empathy-item">"Even if demand grows, managing operations is difficult."</div>
+        <div class="empathy-item">"Finding reliable workers is harder than finding customers."</div>
+        <div class="empathy-item">"Awareness could improve the entire system."</div>
+      </div>
+      <div class="empathy-card does">
+        <h3>🏃 Does</h3>
+        <div class="empathy-item">Sources jute mainly from West Bengal, uses Andhra Pradesh as backup</div>
+        <div class="empathy-item">Switches suppliers during shortages</div>
+        <div class="empathy-item">Uses older/manual machinery for production</div>
+        <div class="empathy-item">Trains workers instead of hiring skilled labor</div>
+        <div class="empathy-item">Works with designers for custom products</div>
+        <div class="empathy-item">Handles both B2B and B2C sales</div>
+        <div class="empathy-item">Avoids middlemen to control pricing</div>
+      </div>
+      <div class="empathy-card feels">
+        <h3>😔 Feels</h3>
+        <div class="empathy-item">😟 <strong>Stressed</strong> about raw material costs</div>
+        <div class="empathy-item">😤 <strong>Frustrated</strong> with worker instability</div>
+        <div class="empathy-item">😐 <strong>Neutral</strong> about machinery limitations</div>
+        <div class="empathy-item">🙂 <strong>Slightly positive</strong> about increasing demand</div>
+        <div class="empathy-item">😟 <strong>Concerned</strong> about lack of awareness in the industry</div>
+      </div>
+    </div>
+
+    <div class="insight-box" style="margin-top:2rem;">
+      <h3>Key Insights & Contradictions</h3>
+      <div style="display:flex;flex-wrap:wrap;gap:0.5rem;margin-top:0.75rem;">
+        <span class="insight-tag">📌 Demand is increasing, but operations are the real bottleneck</span>
+        <span class="insight-tag">📌 Labor instability is a bigger issue than market demand</span>
+        <span class="insight-tag">📌 Supply chain issues directly impact profitability</span>
+        <span class="insight-tag">📌 Awareness gap exists even when support systems are available</span>
+        <span class="insight-tag">⚡ Demand is growing BUT profits still under pressure</span>
+        <span class="insight-tag">⚡ Government support exists BUT is not utilised</span>
+        <span class="insight-tag">⚡ Innovation happening (custom designs) BUT production is outdated</span>
+      </div>
+      <div class="divider" style="border-color:rgba(255,255,255,0.1)"></div>
+      <p style="font-size:0.9rem;color:rgba(255,255,255,0.6);font-style:italic;"><strong style="color:var(--jute)">Summary:</strong> The manufacturer is not limited by demand, but by unstable supply, workforce, and system inefficiencies.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FIELD VISIT ═══ -->
+<section id="fieldvisit" style="background:var(--dark);padding:6rem 2rem;">
+  <div class="section-inner">
+    <div class="section-label" style="color:var(--jute);">Empathy Phase · Field Work</div>
+    <h2 class="section-title" style="color:white;">We Met The Manufacturer</h2>
+    <p class="section-desc" style="color:rgba(255,255,255,0.5);">To truly understand the jute ecosystem, we didn't rely on secondary sources alone. Our team conducted a direct field visit to a practicing jute bag manufacturer — sitting across the table, recording real answers to real questions.</p>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:2rem;margin-bottom:2.5rem;">
+      <!-- Photo block 1 -->
+      <div style="border-radius:16px;overflow:hidden;position:relative;min-height:320px;background:linear-gradient(135deg,#1a1209 0%,#3d2b1f 100%);border:1px solid rgba(196,163,90,0.2);display:flex;flex-direction:column;justify-content:flex-end;">
+        <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=800&q=80" alt="Jute manufacturing factory floor" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.55;border-radius:16px;" onerror="this.style.display='none'">
+        <div style="position:relative;z-index:1;padding:1.5rem;">
+          <div style="font-family:'Space Mono',monospace;font-size:0.6rem;letter-spacing:0.2em;color:var(--jute);text-transform:uppercase;margin-bottom:0.4rem;">📍 Factory Floor</div>
+          <p style="font-size:0.85rem;color:rgba(255,255,255,0.75);line-height:1.6;">Observing the production floor — the old machinery, the workflow, and the real scale of operations.</p>
+        </div>
+      </div>
+      <!-- Photo block 2 -->
+      <div style="border-radius:16px;overflow:hidden;position:relative;min-height:320px;background:linear-gradient(135deg,#1a1209 0%,#3d2b1f 100%);border:1px solid rgba(196,163,90,0.2);display:flex;flex-direction:column;justify-content:flex-end;">
+        <img src="https://images.unsplash.com/photo-1504917595217-d4dc5ebe6122?w=800&q=80" alt="Interview in progress" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.55;border-radius:16px;" onerror="this.style.display='none'">
+        <div style="position:relative;z-index:1;padding:1.5rem;">
+          <div style="font-family:'Space Mono',monospace;font-size:0.6rem;letter-spacing:0.2em;color:var(--jute);text-transform:uppercase;margin-bottom:0.4rem;">🎙 Live Interview</div>
+          <p style="font-size:0.85rem;color:rgba(255,255,255,0.75);line-height:1.6;">Our team led the interview, probing into pricing, labour, sourcing and government schemes.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Interview highlights -->
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;margin-bottom:2.5rem;">
+      <div style="background:rgba(196,163,90,0.08);border:1px solid rgba(196,163,90,0.25);border-radius:12px;padding:1.5rem;">
+        <div style="font-size:1.8rem;margin-bottom:0.75rem;">🏭</div>
+        <h4 style="font-family:'Playfair Display',serif;color:var(--jute-light);font-size:1rem;margin-bottom:0.5rem;">Who We Spoke To</h4>
+        <p style="font-size:0.85rem;color:rgba(255,255,255,0.55);line-height:1.6;">A small-scale jute bag manufacturer with end-to-end operations — from raw material sourcing to direct B2B and B2C sales.</p>
+      </div>
+      <div style="background:rgba(196,163,90,0.08);border:1px solid rgba(196,163,90,0.25);border-radius:12px;padding:1.5rem;">
+        <div style="font-size:1.8rem;margin-bottom:0.75rem;">📋</div>
+        <h4 style="font-family:'Playfair Display',serif;color:var(--jute-light);font-size:1rem;margin-bottom:0.5rem;">What We Asked</h4>
+        <p style="font-size:0.85rem;color:rgba(255,255,255,0.55);line-height:1.6;">Questions spanned raw material sourcing, pricing pressures, workforce retention, machinery challenges, and awareness of government schemes.</p>
+      </div>
+      <div style="background:rgba(196,163,90,0.08);border:1px solid rgba(196,163,90,0.25);border-radius:12px;padding:1.5rem;">
+        <div style="font-size:1.8rem;margin-bottom:0.75rem;">💡</div>
+        <h4 style="font-family:'Playfair Display',serif;color:var(--jute-light);font-size:1rem;margin-bottom:0.5rem;">What We Learned</h4>
+        <p style="font-size:0.85rem;color:rgba(255,255,255,0.55);line-height:1.6;">Demand is not the problem. Supply instability, workforce churn, and policy blind spots are the real bottlenecks.</p>
+      </div>
+    </div>
+
+    <!-- Key quotes from the interview -->
+    <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:16px;padding:2rem;">
+      <div style="font-family:'Space Mono',monospace;font-size:0.65rem;letter-spacing:0.25em;text-transform:uppercase;color:var(--jute);margin-bottom:1.5rem;">Direct Quotes · From The Field</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+        <div style="border-left:3px solid var(--jute);padding-left:1rem;">
+          <p style="font-family:'Playfair Display',serif;font-style:italic;font-size:1rem;color:rgba(255,255,255,0.8);line-height:1.6;">"Demand is increasing, people are buying more these days."</p>
+          <span style="font-size:0.75rem;color:var(--muted);margin-top:0.5rem;display:block;">— Manufacturer, on market opportunity</span>
+        </div>
+        <div style="border-left:3px solid var(--jute);padding-left:1rem;">
+          <p style="font-family:'Playfair Display',serif;font-style:italic;font-size:1rem;color:rgba(255,255,255,0.8);line-height:1.6;">"Manpower is my biggest challenge — workers can leave anytime."</p>
+          <span style="font-size:0.75rem;color:var(--muted);margin-top:0.5rem;display:block;">— Manufacturer, on workforce instability</span>
+        </div>
+        <div style="border-left:3px solid var(--accent);padding-left:1rem;">
+          <p style="font-family:'Playfair Display',serif;font-style:italic;font-size:1rem;color:rgba(255,255,255,0.8);line-height:1.6;">"Raw material prices have increased due to scarcity."</p>
+          <span style="font-size:0.75rem;color:var(--muted);margin-top:0.5rem;display:block;">— Manufacturer, on supply chain pressure</span>
+        </div>
+        <div style="border-left:3px solid var(--accent);padding-left:1rem;">
+          <p style="font-family:'Playfair Display',serif;font-style:italic;font-size:1rem;color:rgba(255,255,255,0.8);line-height:1.6;">"Government support exists, but people don't know about it."</p>
+          <span style="font-size:0.75rem;color:var(--muted);margin-top:0.5rem;display:block;">— Manufacturer, on awareness gap</span>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:2rem;display:flex;align-items:center;gap:1.5rem;flex-wrap:wrap;">
+      <div style="display:flex;align-items:center;gap:0.75rem;background:rgba(196,163,90,0.1);border:1px solid rgba(196,163,90,0.25);border-radius:100px;padding:0.5rem 1.2rem;">
+        <span style="font-size:1rem;">🎙</span>
+        <span style="font-size:0.82rem;color:rgba(255,255,255,0.7);">Interviewers: <strong style="color:var(--jute);">Vasistha & Mihir</strong></span>
+      </div>
+      <div style="display:flex;align-items:center;gap:0.75rem;background:rgba(196,163,90,0.1);border:1px solid rgba(196,163,90,0.25);border-radius:100px;padding:0.5rem 1.2rem;">
+        <span style="font-size:1rem;">📊</span>
+        <span style="font-size:0.82rem;color:rgba(255,255,255,0.7);">Method: <strong style="color:var(--jute);">Semi-structured Field Interview</strong></span>
+      </div>
+      <div style="display:flex;align-items:center;gap:0.75rem;background:rgba(196,163,90,0.1);border:1px solid rgba(196,163,90,0.25);border-radius:100px;padding:0.5rem 1.2rem;">
+        <span style="font-size:1rem;">📍</span>
+        <span style="font-size:0.82rem;color:rgba(255,255,255,0.7);">Location: <strong style="color:var(--jute);">Jute Manufacturing Unit, India</strong></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ PERSONA ═══ -->
+<section id="persona">
+  <div class="section-inner">
+    <div class="section-label">Empathy Phase</div>
+    <h2 class="section-title">User Persona</h2>
+    <p class="section-desc">A research-based persona built from field observations of small-scale jute bag manufacturers in urban India.</p>
+
+    <div class="persona-layout">
+      <div>
+        <div class="persona-card">
+          <div class="persona-avatar">A</div>
+          <div class="persona-name">Anand</div>
+          <div class="persona-role">Jute Bag Manufacturer<br>In-house production + selling</div>
+          <div class="persona-meta">
+            <div class="persona-meta-item"><span class="label">Age</span><span class="value">40–50</span></div>
+            <div class="persona-meta-item"><span class="label">Location</span><span class="value">Urban India</span></div>
+            <div class="persona-meta-item"><span class="label">Tech</span><span class="value">Medium comfort</span></div>
+            <div class="persona-meta-item"><span class="label">Sales</span><span class="value">B2B + B2C</span></div>
+          </div>
+          <div class="persona-quote">"I need to keep the production running no matter what — demand is there, the system just doesn't support us."</div>
+        </div>
+        <div style="margin-top:1.5rem;">
+          <div class="persona-card">
+            <h3 style="font-family:'Space Mono',monospace;font-size:0.7rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--jute);margin-bottom:1rem;">Proto-Persona · Zach</h3>
+            <p style="font-size:0.85rem;color:rgba(255,255,255,0.6);margin-bottom:0.5rem;"><strong style="color:var(--jute-light)">Role:</strong> Jute Manufacturer</p>
+            <p style="font-size:0.85rem;color:rgba(255,255,255,0.6);margin-bottom:0.5rem;"><strong style="color:var(--jute-light)">Age:</strong> 40–50 · India / Urban</p>
+            <p style="font-size:0.82rem;color:rgba(255,255,255,0.5);font-style:italic;">"Costs keep increasing, but control is limited. Upgrading could help, but it's a financial risk."</p>
+            <div style="margin-top:1rem;">
+              <div style="font-size:0.75rem;color:var(--jute);margin-bottom:0.5rem;font-family:'Space Mono',monospace;letter-spacing:0.1em;">KEY ASSUMPTIONS TO VALIDATE</div>
+              <ul style="padding-left:1.2rem;">
+                <li style="font-size:0.8rem;color:rgba(255,255,255,0.55);margin-bottom:0.3rem;">Raw material scarcity is a major cause of rising costs</li>
+                <li style="font-size:0.8rem;color:rgba(255,255,255,0.55);margin-bottom:0.3rem;">Manufacturers avoid upgrading machinery mainly due to high cost</li>
+                <li style="font-size:0.8rem;color:rgba(255,255,255,0.55);margin-bottom:0.3rem;">Workforce instability due to lack of skill and low incentives</li>
+                <li style="font-size:0.8rem;color:rgba(255,255,255,0.55);margin-bottom:0.3rem;">Government schemes exist but are underutilised due to low awareness</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="persona-sections">
+        <div class="persona-section">
+          <h3>Goals & Motivations</h3>
+          <ul>
+            <li>Maintain consistent production output</li>
+            <li>Meet growing demand for eco-friendly jute products</li>
+            <li>Expand business and supply capacity</li>
+            <li>Improve efficiency with better machinery</li>
+          </ul>
+          <div style="margin-top:1rem;">
+            <p style="font-size:0.8rem;color:var(--muted);font-weight:600;margin-bottom:0.5rem;">Why they want it:</p>
+            <ul>
+              <li>Growing demand for eco-friendly products</li>
+              <li>Opportunity to scale business & long-term profitability</li>
+              <li>Supporting sustainable alternatives to plastic</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="persona-section">
+          <h3>Frustrations & Pain Points</h3>
+          <ul>
+            <li>Rising raw material costs due to low jute cultivation</li>
+            <li>Raw material shortages from limited regional sourcing</li>
+            <li>Unstable workforce (workers leave easily)</li>
+            <li>Low awareness of government support schemes</li>
+          </ul>
+          <div style="margin-top:1rem;">
+            <p style="font-size:0.8rem;color:var(--muted);font-weight:600;margin-bottom:0.5rem;">Workarounds used:</p>
+            <ul>
+              <li>Sources jute from alternate locations during shortages</li>
+              <li>Trains unskilled workers instead of hiring skilled labor</li>
+              <li>Uses existing machinery despite inefficiency</li>
+              <li>Takes both B2C and B2B orders to maintain cash flow</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="persona-section">
+          <h3>Behaviors & Habits</h3>
+          <ul>
+            <li>Sources raw jute primarily from West Bengal</li>
+            <li>Switches supply sources during shortages</li>
+            <li>Uses older/manual machinery for production</li>
+            <li>Works with designers for custom products</li>
+            <li>Handles both urban and rural demand</li>
+            <li>Avoids middlemen to control pricing</li>
+            <li>Actively considers upgrading machinery</li>
+          </ul>
+        </div>
+
+        <div class="persona-section">
+          <h3>A Day in Their Life</h3>
+          <ul>
+            <li>Starts by checking raw material availability and ongoing production</li>
+            <li>Coordinates with workers to manage daily output using existing machinery</li>
+            <li>Handles customer orders — both bulk (B2B) and individual (B2C), often custom designs</li>
+            <li>Monitors costs closely due to fluctuating raw material prices</li>
+            <li>Faces frequent challenges with worker availability and consistency</li>
+            <li>Explores options to improve production, including potential machinery upgrades</li>
+            <li>Ends the day balancing demand with operational limitations</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ JOURNEY MAP ═══ -->
+<section id="journey">
+  <div class="section-inner">
+    <div class="section-label">Empathy Phase</div>
+    <h2 class="section-title">Journey & Empathy Map</h2>
+    <p class="section-desc">Mapping the emotional and operational journey of a Small-Scale Jute Bag Manufacturer across six key stages — revealing pain points and opportunities at every step.</p>
+
+    <div style="overflow-x:auto;">
+      <table class="journey-table">
+        <thead>
+          <tr>
+            <th>Stage</th>
+            <th>Raw Material Sourcing</th>
+            <th>Production Setup</th>
+            <th>Manufacturing</th>
+            <th>Design & Customisation</th>
+            <th>Sales & Distribution</th>
+            <th>Business Sustainability</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="row-label">Actions</td>
+            <td>Contacts suppliers (West Bengal / Andhra Pradesh), procures raw jute</td>
+            <td>Assigns workers, prepares machinery</td>
+            <td>Workers produce bags, monitors output</td>
+            <td>Works with designers, creates custom products</td>
+            <td>Handles B2B & B2C sales, distributes products</td>
+            <td>Evaluates profits, plans expansion</td>
+          </tr>
+          <tr>
+            <td class="row-label">Touchpoints</td>
+            <td>Suppliers, transport networks</td>
+            <td>Workers, machines</td>
+            <td>Workers, production floor</td>
+            <td>Designers, customers</td>
+            <td>Customers, retailers</td>
+            <td>Government schemes, industry network</td>
+          </tr>
+          <tr>
+            <td class="row-label">Thoughts</td>
+            <td>"Will I get enough stock?" "Prices might increase again"</td>
+            <td>"Machines are old but upgrading is expensive"</td>
+            <td>"Workers may leave anytime"</td>
+            <td>"Customers want modern designs"</td>
+            <td>"Demand is increasing but costs are high"</td>
+            <td>"Support exists but people don't know about it"</td>
+          </tr>
+          <tr>
+            <td class="row-label">Feels</td>
+            <td><span class="emotion-pill e-stressed">Uncertain / Stressed</span></td>
+            <td><span class="emotion-pill e-neutral">Neutral, constrained</span></td>
+            <td><span class="emotion-pill e-frustrated">Frustrated</span></td>
+            <td><span class="emotion-pill e-positive">Slightly positive</span></td>
+            <td><span class="emotion-pill e-mixed">Mixed</span></td>
+            <td><span class="emotion-pill e-frustrated">Frustrated, limited optimism</span></td>
+          </tr>
+          <tr>
+            <td class="row-label">Emotion Score</td>
+            <td style="text-align:center;font-family:'Space Mono',monospace;font-size:0.9rem;">3</td>
+            <td style="text-align:center;font-family:'Space Mono',monospace;font-size:0.9rem;">5</td>
+            <td style="text-align:center;font-family:'Space Mono',monospace;font-size:0.9rem;">2</td>
+            <td style="text-align:center;font-family:'Space Mono',monospace;font-size:0.9rem;">7</td>
+            <td style="text-align:center;font-family:'Space Mono',monospace;font-size:0.9rem;">6</td>
+            <td style="text-align:center;font-family:'Space Mono',monospace;font-size:0.9rem;">4</td>
+          </tr>
+          <tr>
+            <td class="row-label">Pain Points</td>
+            <td>Raw jute scarcity<br>Price fluctuations<br>Dependency on limited regions</td>
+            <td>Old machinery<br>Low efficiency</td>
+            <td>Worker instability<br>Low skill levels</td>
+            <td>Limited design ecosystem</td>
+            <td>Price sensitivity<br>Low margins</td>
+            <td>Lack of awareness of govt schemes<br>Difficulty scaling</td>
+          </tr>
+          <tr>
+            <td class="row-label">Opportunities</td>
+            <td>
+              <span class="opportunity-tag">Direct farmer sourcing</span><br>
+              <span class="opportunity-tag">Better supply chain network</span>
+            </td>
+            <td>
+              <span class="opportunity-tag">Affordable automation</span><br>
+              <span class="opportunity-tag">Govt subsidy awareness</span>
+            </td>
+            <td>
+              <span class="opportunity-tag">Skill training</span><br>
+              <span class="opportunity-tag">Worker retention systems</span>
+            </td>
+            <td>
+              <span class="opportunity-tag">In-house design</span><br>
+              <span class="opportunity-tag">Trend-based innovation</span>
+            </td>
+            <td>
+              <span class="opportunity-tag">Branding jute products</span><br>
+              <span class="opportunity-tag">Direct selling channels</span>
+            </td>
+            <td>
+              <span class="opportunity-tag">Awareness programs</span><br>
+              <span class="opportunity-tag">Policy accessibility</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ ROOT CAUSE ═══ -->
+<section id="rootcause">
+  <div class="section-inner">
+    <div class="section-label">Define Phase</div>
+    <h2 class="section-title">Root Cause Analysis (5 Whys)</h2>
+    <p class="section-desc">Tracing back from the central problem — "Decline in efficiency and growth of the jute bag manufacturing ecosystem" — to its systemic root causes through five layers of inquiry.</p>
+
+    <div class="whys-container">
+      <div class="why-thread">
+        <div class="why-thread-header">
+          <div class="why-num">01</div>
+          <div class="why-problem">Production efficiency is low</div>
+        </div>
+        <div class="why-chain">
+          <div class="why-step">Machinery is old</div>
+          <div class="why-arrow">→</div>
+          <div class="why-step">Manufacturers are not upgrading machines</div>
+          <div class="why-arrow">→</div>
+          <div class="why-step">Upgrading is expensive</div>
+          <div class="why-arrow">→</div>
+          <div class="why-step">Profit margins are already low</div>
+          <div class="why-arrow">→</div>
+          <div class="why-root">Root: Lack of affordable modernisation / capital constraints</div>
+        </div>
+      </div>
+
+      <div class="why-thread">
+        <div class="why-thread-header">
+          <div class="why-num">02</div>
+          <div class="why-problem">Raw jute prices are increasing</div>
+        </div>
+        <div class="why-chain">
+          <div class="why-step">Raw jute is scarce</div>
+          <div class="why-arrow">→</div>
+          <div class="why-step">Jute cultivation has decreased</div>
+          <div class="why-arrow">→</div>
+          <div class="why-step">Farmers prefer more profitable crops</div>
+          <div class="why-arrow">→</div>
+          <div class="why-step">Jute farming lacks strong economic incentives</div>
+          <div class="why-arrow">→</div>
+          <div class="why-root">Root: Weak agricultural incentives & poor farmer support system</div>
+        </div>
+      </div>
+
+      <div class="why-thread">
+        <div class="why-thread-header">
+          <div class="why-num">03</div>
+          <div class="why-problem">Workers frequently leave</div>
+        </div>
+        <div class="why-chain">
+          <div class="why-step">They are not tied to the job</div>
+          <div class="why-arrow">→</div>
+          <div class="why-step">Same pay available elsewhere</div>
+          <div class="why-arrow">→</div>
+          <div class="why-step">Work is low-skilled and easily replaceable</div>
+          <div class="why-arrow">→</div>
+          <div class="why-step">Lack of skilled labor system & incentives</div>
+          <div class="why-arrow">→</div>
+          <div class="why-root">Root: No structured skill development ecosystem</div>
+        </div>
+      </div>
+
+      <div class="why-thread">
+        <div class="why-thread-header">
+          <div class="why-num">04</div>
+          <div class="why-problem">Government schemes are underutilised</div>
+        </div>
+        <div class="why-chain">
+          <div class="why-step">Manufacturers are not aware of them</div>
+          <div class="why-arrow">→</div>
+          <div class="why-step">Weak communication channels</div>
+          <div class="why-arrow">→</div>
+          <div class="why-step">Poor industry coordination</div>
+          <div class="why-arrow">→</div>
+          <div class="why-root">Root: Lack of awareness infrastructure & ecosystem connectivity</div>
+        </div>
+      </div>
+
+      <div class="why-thread">
+        <div class="why-thread-header">
+          <div class="why-num">05</div>
+          <div class="why-problem">Products don't always match modern demand</div>
+        </div>
+        <div class="why-chain">
+          <div class="why-step">Poor integration of traditional + modern design</div>
+          <div class="why-arrow">→</div>
+          <div class="why-step">Weak design ecosystem</div>
+          <div class="why-arrow">→</div>
+          <div class="why-step">Lack of collaboration between stakeholders</div>
+          <div class="why-arrow">→</div>
+          <div class="why-root">Root: Fragmented industry structure</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ HMW ═══ -->
+<section id="hmw">
+  <div class="section-inner">
+    <div class="section-label">Define → Ideate Phase</div>
+    <h2 class="section-title">How Might We…?</h2>
+    <p class="section-desc">Reframing pain points as design opportunities. We generated HMW questions across six problem areas — then selected the most impactful to drive our 108-idea brainwriting session.</p>
+
+    <div class="hmw-selected">
+      <h3>✅ Selected HMW Questions (drove ideation)</h3>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem;margin-top:1rem;">
+        <div style="color:white;font-size:0.9rem;line-height:1.6;">How might we ensure <strong style="color:var(--jute)">stable & affordable raw jute supply</strong> for small manufacturers?</div>
+        <div style="color:white;font-size:0.9rem;line-height:1.6;">How might we <strong style="color:var(--jute)">reduce dependency on limited jute-producing regions</strong>?</div>
+        <div style="color:white;font-size:0.9rem;line-height:1.6;">How might we make <strong style="color:var(--jute)">modern machinery accessible</strong> to small manufacturers?</div>
+        <div style="color:white;font-size:0.9rem;line-height:1.6;">How might we <strong style="color:var(--jute)">improve production efficiency</strong> without high capital investment?</div>
+        <div style="color:white;font-size:0.9rem;line-height:1.6;">How might we <strong style="color:var(--jute)">support gradual modernisation</strong> of jute manufacturing units?</div>
+        <div style="color:white;font-size:0.9rem;line-height:1.6;">How might we <strong style="color:var(--jute)">retain workers</strong> in the jute industry?</div>
+      </div>
+    </div>
+
+    <h3 style="color:var(--jute);font-size:1rem;margin-bottom:1rem;font-family:'Space Mono',monospace;letter-spacing:0.1em;text-transform:uppercase;">All HMW Questions Generated</h3>
+    <div class="hmw-grid">
+      <div class="hmw-item selected">
+        <div class="num">HMW 01</div>
+        How might we ensure stable & affordable supply of raw jute?
+      </div>
+      <div class="hmw-item selected">
+        <div class="num">HMW 02</div>
+        How might we reduce dependency on limited jute-producing regions?
+      </div>
+      <div class="hmw-item selected">
+        <div class="num">HMW 03</div>
+        How might we make modern machinery accessible to small manufacturers?
+      </div>
+      <div class="hmw-item selected">
+        <div class="num">HMW 04</div>
+        How might we improve production efficiency without high capital investment?
+      </div>
+      <div class="hmw-item selected">
+        <div class="num">HMW 05</div>
+        How might we support gradual modernisation of jute manufacturing units?
+      </div>
+      <div class="hmw-item selected">
+        <div class="num">HMW 06</div>
+        How might we retain workers in the jute industry?
+      </div>
+      <div class="hmw-item">
+        <div class="num">HMW 07</div>
+        How might we improve transparency in jute supply chain pricing?
+      </div>
+      <div class="hmw-item">
+        <div class="num">HMW 08</div>
+        How might we connect jute manufacturers directly with farmers?
+      </div>
+      <div class="hmw-item">
+        <div class="num">HMW 09</div>
+        How might we make government support schemes more accessible?
+      </div>
+      <div class="hmw-item">
+        <div class="num">HMW 10</div>
+        How might we build stronger design & innovation capability in the jute sector?
+      </div>
+      <div class="hmw-item">
+        <div class="num">HMW 11</div>
+        How might we create better market linkages for jute bag manufacturers?
+      </div>
+      <div class="hmw-item">
+        <div class="num">HMW 12</div>
+        How might we incentivise jute farming to increase cultivation?
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ IDEATION ═══ -->
+<section id="ideation">
+  <div class="section-inner">
+    <div class="section-label">Ideation Phase</div>
+    <h2 class="section-title">From 108 Ideas to 1 Prototype</h2>
+    <p class="section-desc">Using 6-3-5 Brainwriting across six HMW questions, we generated 108 ideas — then systematically narrowed down to our final prototype through multi-criteria evaluation.</p>
+
+    <div class="idea-funnel">
+      <div class="funnel-stage s108">
+        <div class="funnel-header">
+          <div class="funnel-badge">108</div>
+          <div class="funnel-header-text">
+            <h3>Total Ideas Generated — 6-3-5 Brainwriting</h3>
+            <p>18 ideas per HMW × 6 problem areas · All tagged by category and feasibility</p>
+          </div>
+        </div>
+        <div class="funnel-body">
+          <div class="idea-tags">
+            <span class="idea-tag tech">Technology</span>
+            <span class="idea-tag policy">Policy</span>
+            <span class="idea-tag finance">Finance</span>
+            <span class="idea-tag infra">Infrastructure</span>
+            <span class="idea-tag">Awareness</span>
+            <span class="idea-tag">Product</span>
+            <span class="idea-tag" style="background:#EDE7F6;border-color:#CE93D8;color:#4A148C;">6 HMW Areas</span>
+            <span class="idea-tag">■ Most Feasible</span>
+            <span class="idea-tag">■ Most Sustainable</span>
+            <span class="idea-tag">■ High Impact</span>
+            <span class="idea-tag">■ Innovative</span>
+            <span class="idea-tag">■ Low Cost</span>
+            <span class="idea-tag">■ Collaborative</span>
+            <span class="idea-tag">■ Quick Win</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="funnel-stage s10">
+        <div class="funnel-header">
+          <div class="funnel-badge">Top 10</div>
+          <div class="funnel-header-text">
+            <h3>Top 10 Ideas — After Dot Voting & Impact/Feasibility Matrix</h3>
+            <p>Selected for systemic reach, feasibility, and alignment with root causes</p>
+          </div>
+        </div>
+        <div class="funnel-body">
+          <div class="idea-tags">
+            <span class="idea-tag policy">Minimum Support Price (MSP) for raw jute</span>
+            <span class="idea-tag policy">Government buffer stock system</span>
+            <span class="idea-tag tech">Digital supply chain tracking</span>
+            <span class="idea-tag policy">Contract farming agreements</span>
+            <span class="idea-tag infra">Cluster-based modernisation centres</span>
+            <span class="idea-tag finance">Machinery leasing programs (MaaS)</span>
+            <span class="idea-tag policy">Jute farmer cooperatives</span>
+            <span class="idea-tag">Skill + Machinery Bundles</span>
+            <span class="idea-tag tech">High-yield seed distribution</span>
+            <span class="idea-tag">Worker retention incentives</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="funnel-stage s3">
+        <div class="funnel-header">
+          <div class="funnel-badge">Top 3</div>
+          <div class="funnel-header-text">
+            <h3>Top 3 Concepts — Final Shortlist</h3>
+            <p>Evaluated on systemic impact, prototype-ability, and stakeholder reach</p>
+          </div>
+        </div>
+        <div class="funnel-body">
+          <div class="top3-grid">
+            <div class="top3-card">
+              <div class="rank">01</div>
+              <h4>MSP for Raw Jute</h4>
+              <p>Policy-backed minimum price guarantees that incentivise farmers, stabilise supply, and protect manufacturer margins simultaneously.</p>
+            </div>
+            <div class="top3-card">
+              <div class="rank">02</div>
+              <h4>Buffer Stock System</h4>
+              <p>Government-managed storage that absorbs surplus during harvest and releases during shortages — decoupling price from season.</p>
+            </div>
+            <div class="top3-card">
+              <div class="rank">03</div>
+              <h4>MaaS — Machinery as a Service</h4>
+              <p>Subscription-based access to modern machinery, bundled with training — removing capital barriers for small manufacturers.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="funnel-stage s1">
+        <div class="funnel-header">
+          <div class="funnel-badge">★ 1</div>
+          <div class="funnel-header-text">
+            <h3>Final Prototype — Selected Concept</h3>
+            <p>Chosen for highest systemic impact, policy leverage, and ability to address the root cause</p>
+          </div>
+        </div>
+        <div class="funnel-body">
+          <div class="winner-card">
+            <h3>Minimum Support Price (MSP) for Raw Jute</h3>
+            <p style="margin-top:1rem;">A comprehensive policy and platform prototype that guarantees farmers a minimum viable price for raw jute — incentivising cultivation, stabilising supply chains, and ultimately protecting manufacturer margins. Addresses the single root cause that cascades into every other pain point in the ecosystem.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ BRAINWRITING ═══ -->
+<section id="brainwriting">
+  <div class="section-inner">
+    <div class="section-label">Ideation Phase</div>
+    <h2 class="section-title">Brainwriting & SCAMPER</h2>
+    <p class="section-desc">Two structured ideation methods applied to the raw jute supply chain & jute manufacturing ecosystem — generating divergent concepts from every angle.</p>
+
+    <h3 style="font-family:'Playfair Display',serif;font-size:1.3rem;margin-bottom:1.5rem;">SCAMPER Analysis</h3>
+    <div class="scamper-grid">
+      <div class="scamper-card">
+        <span class="scamper-letter">S</span>
+        <span class="scamper-badge">Substitute</span>
+        <h3>Replace & Swap</h3>
+        <p>Replace middlemen with direct procurement systems. Substitute traditional jute-only cultivation with intercropping (kenaf, mesta, hemp). Swap manual record-keeping with affordable digital tools. Replace purchased machinery with leased/pay-per-use equipment.</p>
+      </div>
+      <div class="scamper-card">
+        <span class="scamper-letter">C</span>
+        <span class="scamper-badge">Combine</span>
+        <h3>Merge & Bundle</h3>
+        <p>Combine AI/weather forecasting with government buffer stock releases. Merge farmer cooperatives with contract farming. Bundle machinery access with operator skill training. Combine crop insurance with minimum support price guarantees.</p>
+      </div>
+      <div class="scamper-card">
+        <span class="scamper-letter">A</span>
+        <span class="scamper-badge">Adapt</span>
+        <h3>Borrow from Elsewhere</h3>
+        <p>Adapt the Uber/Airbnb sharing economy model to machinery (Digital Booking Platforms). Borrow the MaaS (Mobility-as-a-Service) concept. Use GIS soil mapping from precision agriculture to identify new jute cultivation zones. Adapt apprenticeship models to attract younger workers.</p>
+      </div>
+      <div class="scamper-card">
+        <span class="scamper-letter">M</span>
+        <span class="scamper-badge">Modify / Magnify / Minify</span>
+        <h3>Scale & Shape</h3>
+        <p>Scale down modernisation into phased upgrades. Shrink machinery access barriers via cluster-based centres. Magnify the appeal of jute jobs by rebranding as modern, eco-friendly, and sustainable. Miniaturise through decentralised micro-processing hubs.</p>
+      </div>
+      <div class="scamper-card">
+        <span class="scamper-letter">P</span>
+        <span class="scamper-badge">Put to Another Use</span>
+        <h3>Repurpose & Reapply</h3>
+        <p>Demonstration farms as training and research hubs. Buffer stock infrastructure as decentralised storage. Cooperative machinery models replicated in other textile industries. Worker skill certifications transferable across manufacturing sectors.</p>
+      </div>
+      <div class="scamper-card">
+        <span class="scamper-letter">E</span>
+        <span class="scamper-badge">Eliminate</span>
+        <h3>Remove & Simplify</h3>
+        <p>Eliminate middlemen through direct procurement. Remove geographic dependency via multi-state and cross-border sourcing. Eliminate manual inefficiencies using lean manufacturing and visual management. Remove upfront capital barriers through leasing and MaaS models.</p>
+      </div>
+      <div class="scamper-card" style="grid-column:span 2;">
+        <span class="scamper-letter">R</span>
+        <span class="scamper-badge">Rearrange / Reverse</span>
+        <h3>Flip & Reorder the System</h3>
+        <p>Reverse the flow — instead of farmers finding buyers, mills sign contract farming agreements and come to farmers first. Flip machinery ownership — manufacturers don't buy, they subscribe. Rearrange factory floor layouts to cut movement and transport time. Reverse the training direction — experienced farmers mentor new regional growers (farmer exchange programs).</p>
+      </div>
+    </div>
+
+    <h3 style="font-family:'Playfair Display',serif;font-size:1.3rem;margin:3rem 0 1.5rem;">6-3-5 Brainwriting Sessions</h3>
+    <div class="brainwrite-sessions">
+      <div class="session-row">
+        <div class="session-header" onclick="toggleSession(this)">
+          <span class="session-title">HMW 01 — Stable & Affordable Supply of Raw Jute</span>
+          <span class="session-count">18 ideas</span>
+        </div>
+        <div class="session-body">
+          <div class="ideas-list">
+            <div class="idea-item">
+              <h4>Improved Retting Infrastructure</h4>
+              <p>Better fibre processing increases usable raw jute output.</p>
+              <div><span class="idea-badge">■ Most Feasible</span> <span class="idea-badge">■ Low Cost</span></div>
+            </div>
+            <div class="idea-item">
+              <h4>Farmer Training Programs</h4>
+              <p>Teach efficient cultivation techniques for better yields.</p>
+              <div><span class="idea-badge">■ Most Feasible</span> <span class="idea-badge">■ Most Sustainable</span></div>
+            </div>
+            <div class="idea-item">
+              <h4>Import Backup Agreements</h4>
+              <p>Temporary imports during domestic shortages to stabilise prices.</p>
+              <div><span class="idea-badge">■ Most Feasible</span></div>
+            </div>
+            <div class="idea-item">
+              <h4>Crop Insurance Schemes</h4>
+              <p>Encourage farmers to continue jute cultivation despite risks.</p>
+              <div><span class="idea-badge">■ Most Sustainable</span> <span class="idea-badge">■ Collaborative</span></div>
+            </div>
+            <div class="idea-item">
+              <h4>Promote Jute via Incentives</h4>
+              <p>Encourage more farmers to grow jute when demand rises.</p>
+              <div><span class="idea-badge">■ Most Feasible</span> <span class="idea-badge">■ Most Sustainable</span></div>
+            </div>
+            <div class="idea-item">
+              <h4>Reduce Middlemen — Direct Procurement</h4>
+              <p>Lower price inflation and improve supply efficiency.</p>
+              <div><span class="idea-badge">■ Most Feasible</span> <span class="idea-badge">■ Low Cost</span></div>
+            </div>
+            <div class="idea-item">
+              <h4>High-Yield Seed Distribution</h4>
+              <p>Increase production per acre to avoid shortages.</p>
+              <div><span class="idea-badge">■ Most Feasible</span> <span class="idea-badge">■ High Impact</span></div>
+            </div>
+            <div class="idea-item">
+              <h4>Climate-Resilient Jute Varieties</h4>
+              <p>Seeds resistant to floods, droughts, and pests.</p>
+              <div><span class="idea-badge">■ Most Sustainable</span> <span class="idea-badge">■ Innovative</span></div>
+            </div>
+            <div class="idea-item">
+              <h4>Government Buffer Stock System</h4>
+              <p>Store raw jute during surplus seasons and release during shortages.</p>
+              <div><span class="idea-badge">■ Most Feasible</span></div>
+            </div>
+            <div class="idea-item">
+              <h4>Minimum Support Price Assurance</h4>
+              <p>Motivate farmers to consistently grow jute.</p>
+              <div><span class="idea-badge">■ Most Sustainable</span></div>
+            </div>
+            <div class="idea-item">
+              <h4>Digital Supply Chain Tracking</h4>
+              <p>Monitor production, stock, and demand in real time.</p>
+              <div><span class="idea-badge">■ Innovative</span> <span class="idea-badge">■ High Impact</span></div>
+            </div>
+            <div class="idea-item">
+              <h4>Decentralised Storage Warehouses</h4>
+              <p>Reduce spoilage and maintain year-round availability.</p>
+              <div><span class="idea-badge">■ Most Feasible</span></div>
+            </div>
+            <div class="idea-item">
+              <h4>Jute Farmer Cooperatives</h4>
+              <p>Collective farming and bulk selling improve supply consistency.</p>
+              <div><span class="idea-badge">■ Most Sustainable</span> <span class="idea-badge">■ Collaborative</span></div>
+            </div>
+            <div class="idea-item">
+              <h4>AI/Weather Forecasting Support</h4>
+              <p>Predict crop risks early and plan interventions.</p>
+              <div><span class="idea-badge">■ Innovative</span></div>
+            </div>
+            <div class="idea-item">
+              <h4>Contract Farming Agreements</h4>
+              <p>Mills pre-agree to buy jute at fixed prices, ensuring stable production.</p>
+              <div><span class="idea-badge">■ Most Feasible</span> <span class="idea-badge">■ Collaborative</span></div>
+            </div>
+            <div class="idea-item">
+              <h4>Subsidised Farming Inputs</h4>
+              <p>Lower seed, fertiliser, and irrigation costs to keep raw jute affordable.</p>
+              <div><span class="idea-badge">■ Low Cost</span> <span class="idea-badge">■ Most Sustainable</span></div>
+            </div>
+            <div class="idea-item">
+              <h4>Inter-State Sourcing Network</h4>
+              <p>Source jute from multiple regions to reduce regional supply risk.</p>
+              <div><span class="idea-badge">■ Most Sustainable</span></div>
+            </div>
+            <div class="idea-item">
+              <h4>Mechanisation Support</h4>
+              <p>Reduce labour dependency and production delays.</p>
+              <div><span class="idea-badge">■ High Impact</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="session-row">
+        <div class="session-header" onclick="toggleSession(this)">
+          <span class="session-title">HMW 03 — Modern Machinery Accessible to Small Manufacturers</span>
+          <span class="session-count">18 ideas</span>
+        </div>
+        <div class="session-body">
+          <div class="ideas-list">
+            <div class="idea-item">
+              <h4>Machinery-as-a-Service (MaaS)</h4>
+              <p>Subscription-based access including maintenance and upgrades.</p>
+              <div><span class="idea-badge">■ Innovative</span> <span class="idea-badge">■ High Impact</span></div>
+            </div>
+            <div class="idea-item">
+              <h4>Skill + Machinery Bundles</h4>
+              <p>Combine machinery access with operator training.</p>
+              <div><span class="idea-badge">■ Most Feasible</span> <span class="idea-badge">■ Collaborative</span></div>
+            </div>
+            <div class="idea-item">
+              <h4>Mobile Machinery Units</h4>
+              <p>Transportable machinery that visits manufacturing clusters as needed.</p>
+              <div><span class="idea-badge">■ Innovative</span></div>
+            </div>
+            <div class="idea-item">
+              <h4>Cooperative Ownership Model</h4>
+              <p>Several small manufacturers jointly purchase and share expensive equipment.</p>
+              <div><span class="idea-badge">■ Most Feasible</span> <span class="idea-badge">■ Collaborative</span></div>
+            </div>
+            <div class="idea-item">
+              <h4>Low-Interest Equipment Loans</h4>
+              <p>Banks or NBFCs offer affordable loans for small manufacturing businesses.</p>
+              <div><span class="idea-badge">■ Most Feasible</span></div>
+            </div>
+            <div class="idea-item">
+              <h4>Cluster-Based Modernisation Centers</h4>
+              <p>Machinery hubs in industrial clusters to reduce access barriers.</p>
+              <div><span class="idea-badge">■ Most Feasible</span> <span class="idea-badge">■ Collaborative</span></div>
+            </div>
+            <div class="idea-item">
+              <h4>Refurbished Equipment Marketplace</h4>
+              <p>Trusted platform for certified second-hand industrial machinery.</p>
+              <div><span class="idea-badge">■ Low Cost</span> <span class="idea-badge">■ Quick Win</span></div>
+            </div>
+            <div class="idea-item">
+              <h4>Digital Booking for Equipment Rental</h4>
+              <p>App-based system to reserve machinery like booking shared resources.</p>
+              <div><span class="idea-badge">■ Innovative</span> <span class="idea-badge">■ Quick Win</span></div>
+            </div>
+            <div class="idea-item">
+              <h4>Pay-Per-Use Machinery Model</h4>
+              <p>Manufacturers pay only for hours or units produced using the machine.</p>
+              <div><span class="idea-badge">■ Innovative</span> <span class="idea-badge">■ Low Cost</span></div>
+            </div>
+            <div class="idea-item">
+              <h4>Machinery Leasing Programs</h4>
+              <p>Lease modern machines instead of purchasing outright.</p>
+              <div><span class="idea-badge">■ Most Feasible</span></div>
+            </div>
+            <div class="idea-item">
+              <h4>Tax Incentives for Modernisation</h4>
+              <p>Depreciation benefits, tax credits, or rebates for machinery upgrades.</p>
+              <div><span class="idea-badge">■ Most Feasible</span></div>
+            </div>
+            <div class="idea-item">
+              <h4>Trade-In Programs</h4>
+              <p>Exchange outdated machinery for discounts on newer equipment.</p>
+              <div><span class="idea-badge">■ Most Feasible</span> <span class="idea-badge">■ Quick Win</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="session-row">
+        <div class="session-header" onclick="toggleSession(this)">
+          <span class="session-title">HMW 04 — Improve Production Efficiency Without High Capital</span>
+          <span class="session-count">18 ideas</span>
+        </div>
+        <div class="session-body">
+          <div class="ideas-list">
+            <div class="idea-item"><h4>Lean Manufacturing Techniques</h4><p>Identify and eliminate waste in production processes.</p><div><span class="idea-badge">■ Most Feasible</span> <span class="idea-badge">■ Low Cost</span></div></div>
+            <div class="idea-item"><h4>Visual Management Systems</h4><p>Color coding and labeling for faster workflow organisation.</p><div><span class="idea-badge">■ Most Feasible</span> <span class="idea-badge">■ Quick Win</span></div></div>
+            <div class="idea-item"><h4>Low-Cost Automation Tools</h4><p>Sensors, timers, or semi-automatic attachments.</p><div><span class="idea-badge">■ Innovative</span> <span class="idea-badge">■ Low Cost</span></div></div>
+            <div class="idea-item"><h4>Rearrange Factory Floor Layouts</h4><p>Reduce unnecessary worker movement and material transport time.</p><div><span class="idea-badge">■ Most Feasible</span> <span class="idea-badge">■ Low Cost</span></div></div>
+            <div class="idea-item"><h4>Digitise Basic Record-Keeping</h4><p>Use spreadsheets or affordable software instead of manual systems.</p><div><span class="idea-badge">■ Quick Win</span> <span class="idea-badge">■ Low Cost</span></div></div>
+            <div class="idea-item"><h4>Preventive Maintenance Schedules</h4><p>Reduce unexpected machine breakdowns and downtime.</p><div><span class="idea-badge">■ Most Feasible</span> <span class="idea-badge">■ Most Sustainable</span></div></div>
+            <div class="idea-item"><h4>Multi-Skilling Workers</h4><p>Handle multiple tasks during labor shortages or bottlenecks.</p><div><span class="idea-badge">■ Most Feasible</span> <span class="idea-badge">■ Collaborative</span></div></div>
+            <div class="idea-item"><h4>Employee Suggestion Programs</h4><p>Workers propose practical efficiency improvements.</p><div><span class="idea-badge">■ Most Feasible</span> <span class="idea-badge">■ Collaborative</span></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="session-row">
+        <div class="session-header" onclick="toggleSession(this)">
+          <span class="session-title">HMW 06 — Retain Workers in the Jute Industry</span>
+          <span class="session-count">18 ideas</span>
+        </div>
+        <div class="session-body">
+          <div class="ideas-list">
+            <div class="idea-item"><h4>Clear Career Progression Paths</h4><p>Workers can move into supervisory or technical roles over time.</p><div><span class="idea-badge">■ Most Feasible</span></div></div>
+            <div class="idea-item"><h4>Attendance Incentives & Profit-Sharing</h4><p>Increase worker engagement through productivity-based models.</p><div><span class="idea-badge">■ Most Feasible</span> <span class="idea-badge">■ Collaborative</span></div></div>
+            <div class="idea-item"><h4>Skill Development & Certification</h4><p>Help workers grow professionally within the industry.</p><div><span class="idea-badge">■ Most Sustainable</span> <span class="idea-badge">■ Collaborative</span></div></div>
+            <div class="idea-item"><h4>Apprenticeship Programs</h4><p>Attract younger workers into the jute industry.</p><div><span class="idea-badge">■ Most Sustainable</span></div></div>
+            <div class="idea-item"><h4>Rebrand Jute as Modern & Eco-Friendly</h4><p>Attract younger generations to the sector.</p><div><span class="idea-badge">■ Innovative</span> <span class="idea-badge">■ High Impact</span></div></div>
+            <div class="idea-item"><h4>Improve Wages & Performance Incentives</h4><p>Make jute industry jobs more financially attractive.</p><div><span class="idea-badge">■ High Impact</span></div></div>
+            <div class="idea-item"><h4>Partial Automation to Reduce Exhausting Tasks</h4><p>Keep workers employed in skilled roles while reducing burden.</p><div><span class="idea-badge">■ Most Sustainable</span> <span class="idea-badge">■ Innovative</span></div></div>
+            <div class="idea-item"><h4>Education Support / Scholarships for Workers' Children</h4><p>Employee welfare benefit that builds long-term loyalty.</p><div><span class="idea-badge">■ Most Sustainable</span> <span class="idea-badge">■ Collaborative</span></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ PROTOTYPE ═══ -->
+<section id="prototype">
+  <div class="section-inner">
+    <div class="section-label">Prototype Phase</div>
+    <h2 class="section-title">Our Final Prototype: MSP for Jute</h2>
+    <p class="section-desc">After evaluating 108 ideas, we selected the Minimum Support Price (MSP) framework as our prototype — a systemic intervention that addresses the root cause cascading through the entire jute ecosystem.</p>
+
+    <div class="proto-hero">
+      <h2>Minimum Support Price</h2>
+      <p style="color:rgba(255,255,255,0.5);font-size:1rem;margin-bottom:1.5rem;">A guaranteed price floor for raw jute that aligns farmer incentives with manufacturer needs</p>
+      <div class="acronym">
+        <div class="acronym-item"><span class="letter">M</span><span class="word">Minimum</span></div>
+        <div class="acronym-item"><span class="letter">S</span><span class="word">Support</span></div>
+        <div class="acronym-item"><span class="letter">P</span><span class="word">Price</span></div>
+      </div>
+      <p style="color:rgba(255,255,255,0.55);font-size:0.9rem;max-width:600px;margin:0 auto;line-height:1.7;">When farmers are guaranteed a minimum viable price for their jute harvest, they continue cultivation even when market prices dip. This stabilises raw material supply, reduces scarcity, and ultimately protects the manufacturer's margins — all without requiring individual manufacturers to bear the entire systemic burden.</p>
+    </div>
+
+    <div class="proto-features">
+      <div class="proto-feature">
+        <div class="proto-feature-icon">🌾</div>
+        <h3>Farmer Side</h3>
+        <p>Guaranteed minimum price per quintal of raw jute, announced before sowing season. Eliminates revenue uncertainty and incentivises continued cultivation.</p>
+      </div>
+      <div class="proto-feature">
+        <div class="proto-feature-icon">🏭</div>
+        <h3>Manufacturer Side</h3>
+        <p>Predictable raw material prices enable better cash flow planning. Reduced price volatility lowers operational risk for small-scale manufacturers.</p>
+      </div>
+      <div class="proto-feature">
+        <div class="proto-feature-icon">🏛️</div>
+        <h3>Government Role</h3>
+        <p>Buffer stock system absorbs surplus. Procurement at MSP during surplus seasons maintains price floor. Integrated with existing agricultural support infrastructure.</p>
+      </div>
+      <div class="proto-feature">
+        <div class="proto-feature-icon">🔗</div>
+        <h3>Supply Chain Integration</h3>
+        <p>Direct procurement links between mills and cooperatives eliminate middlemen. Digital tracking monitors stock levels and triggers government buffer releases.</p>
+      </div>
+      <div class="proto-feature">
+        <div class="proto-feature-icon">📱</div>
+        <h3>Awareness Platform</h3>
+        <p>Digital platform connecting farmers, manufacturers, and government officers. Real-time MSP updates, scheme notifications, and direct procurement matching.</p>
+      </div>
+      <div class="proto-feature">
+        <div class="proto-feature-icon">📊</div>
+        <h3>Why It Works</h3>
+        <p>Addresses the single root cause — weak agricultural incentives — that cascades into every other problem: scarcity, rising costs, and manufacturer margin pressure.</p>
+      </div>
+    </div>
+
+    <!-- ═══ APP MOCKUP ═══ -->
+    <div class="app-mockup-section">
+      <div class="app-mockup-label">📱 Awareness Platform · App Prototype</div>
+      <h3 class="app-mockup-heading">What the App Looks Like</h3>
+      <p class="app-mockup-desc">A mobile-first platform uniting farmers, manufacturers, and government officers — real-time MSP rates, procurement matching, and stock tracking in one place.</p>
+
+      <div class="app-mockup-stage">
+
+        <!-- PHONE 1: Dashboard / MSP -->
+        <div style="display:flex;flex-direction:column;align-items:center;gap:0;">
+          <div class="phone-label-tag">Farmer Dashboard</div>
+          <div class="phone-frame">
+            <div class="phone-notch"><div class="phone-notch-pill"></div></div>
+            <div class="phone-screen">
+              <div class="ps-header">
+                <div>
+                  <div class="ps-header-title">JuteMSP</div>
+                  <div class="ps-header-sub">Farmer · West Bengal</div>
+                </div>
+                <div class="ps-avatar">R</div>
+              </div>
+              <div class="ps-body">
+                <!-- MSP price card -->
+                <div class="ps-msp-price-card">
+                  <div class="ps-msp-label">Current MSP Rate</div>
+                  <div class="ps-msp-value">₹5,050</div>
+                  <div class="ps-msp-unit">per quintal · Kharif 2025–26</div>
+                  <div><span class="ps-msp-badge">▲ +₹150 from last season</span></div>
+                </div>
+                <!-- Notifications -->
+                <div class="ps-section-title">Recent Updates</div>
+                <div class="ps-notification">
+                  <div class="ps-notif-dot green"></div>
+                  <div>
+                    <div class="ps-notif-title">MSP Announced</div>
+                    <div class="ps-notif-text">Govt. sets MSP at ₹5,050/q for raw jute. Procurement begins Oct 1.</div>
+                  </div>
+                </div>
+                <div class="ps-notification">
+                  <div class="ps-notif-dot amber"></div>
+                  <div>
+                    <div class="ps-notif-title">New Buyer Match</div>
+                    <div class="ps-notif-text">Kolkata Mill is seeking 200 quintals — matches your listing.</div>
+                  </div>
+                </div>
+                <div class="ps-notification">
+                  <div class="ps-notif-dot blue"></div>
+                  <div>
+                    <div class="ps-notif-title">Scheme Alert</div>
+                    <div class="ps-notif-text">JUTE-SMART subsidy applications open until Nov 15.</div>
+                  </div>
+                </div>
+              </div>
+              <div class="ps-bottom-nav">
+                <div class="ps-nav-item active"><span class="ps-nav-icon">🏠</span>Home</div>
+                <div class="ps-nav-item"><span class="ps-nav-icon">📊</span>Prices</div>
+                <div class="ps-nav-item"><span class="ps-nav-icon">🔗</span>Match</div>
+                <div class="ps-nav-item"><span class="ps-nav-icon">🔔</span>Alerts</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- annotation -->
+        <div class="phone-annotation">
+          <div class="annot-item">
+            <div class="annot-title">Live MSP Rate</div>
+            <div class="annot-text">Pulled directly from govt. portal — updated the moment a new rate is gazetted.</div>
+          </div>
+          <div class="annot-item">
+            <div class="annot-title">Smart Alerts</div>
+            <div class="annot-text">Push notifications for scheme openings, MSP changes, and matched buyers.</div>
+          </div>
+          <div class="annot-item">
+            <div class="annot-title">Multi-language</div>
+            <div class="annot-text">Bengali, Hindi, and English — switching with one tap.</div>
+          </div>
+        </div>
+
+        <!-- PHONE 2: Procurement Matching -->
+        <div style="display:flex;flex-direction:column;align-items:center;gap:0;">
+          <div class="phone-label-tag">Procurement Matching</div>
+          <div class="phone-frame">
+            <div class="phone-notch"><div class="phone-notch-pill"></div></div>
+            <div class="phone-screen">
+              <div class="ps-header">
+                <div>
+                  <div class="ps-header-title">Find Buyers</div>
+                  <div class="ps-header-sub">3 Active Matches</div>
+                </div>
+                <div style="font-size:0.55rem;background:rgba(46,125,50,0.2);color:#66BB6A;border:1px solid rgba(102,187,106,0.3);padding:0.2rem 0.5rem;border-radius:100px;">● Live</div>
+              </div>
+              <div class="ps-body">
+                <div class="ps-match-card">
+                  <div class="ps-match-header">
+                    <div class="ps-match-name">🏭 Kolkata Mills Ltd.</div>
+                    <div class="ps-match-status live">Active</div>
+                  </div>
+                  <div class="ps-match-detail">Needs: 200 quintals raw jute<br>Location: Howrah, 42 km</div>
+                  <div class="ps-match-price">₹5,100 /q offered</div>
+                  <button class="ps-connect-btn">Connect Now →</button>
+                </div>
+                <div class="ps-match-card">
+                  <div class="ps-match-header">
+                    <div class="ps-match-name">🏛️ Govt. Buffer Stock</div>
+                    <div class="ps-match-status live">Active</div>
+                  </div>
+                  <div class="ps-match-detail">Procurement at MSP floor<br>Nearest: Burdwan mandi</div>
+                  <div class="ps-match-price">₹5,050 /q guaranteed</div>
+                  <button class="ps-connect-btn">Register Lot →</button>
+                </div>
+                <div class="ps-match-card">
+                  <div class="ps-match-header">
+                    <div class="ps-match-name">🧵 Singh Packaging Co.</div>
+                    <div class="ps-match-status pending">Pending</div>
+                  </div>
+                  <div class="ps-match-detail">Needs: 80 quintals · Titagarh</div>
+                  <div class="ps-match-price">₹4,980 /q · negotiable</div>
+                  <button class="ps-connect-btn" style="background:rgba(196,163,90,0.15);color:var(--jute);">View Offer →</button>
+                </div>
+              </div>
+              <div class="ps-bottom-nav">
+                <div class="ps-nav-item"><span class="ps-nav-icon">🏠</span>Home</div>
+                <div class="ps-nav-item"><span class="ps-nav-icon">📊</span>Prices</div>
+                <div class="ps-nav-item active"><span class="ps-nav-icon">🔗</span>Match</div>
+                <div class="ps-nav-item"><span class="ps-nav-icon">🔔</span>Alerts</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- annotation -->
+        <div class="phone-annotation">
+          <div class="annot-item">
+            <div class="annot-title">Direct Matching</div>
+            <div class="annot-text">Cuts out middlemen — farmers connect directly with mills and govt. depots.</div>
+          </div>
+          <div class="annot-item">
+            <div class="annot-title">Price Transparency</div>
+            <div class="annot-text">Every offer shown openly — farmers can compare before committing.</div>
+          </div>
+          <div class="annot-item">
+            <div class="annot-title">Distance Filter</div>
+            <div class="annot-text">Shows nearest buyers first, reducing transport cost friction.</div>
+          </div>
+        </div>
+
+        <!-- PHONE 3: Stock Tracker (Govt. view) -->
+        <div style="display:flex;flex-direction:column;align-items:center;gap:0;">
+          <div class="phone-label-tag">Govt. Stock Tracker</div>
+          <div class="phone-frame">
+            <div class="phone-notch"><div class="phone-notch-pill"></div></div>
+            <div class="phone-screen">
+              <div class="ps-header">
+                <div>
+                  <div class="ps-header-title">Buffer Stocks</div>
+                  <div class="ps-header-sub">Officer · JCI Bengal</div>
+                </div>
+                <div class="ps-avatar" style="background:linear-gradient(135deg,#1565C0,#0D47A1);">G</div>
+              </div>
+              <div class="ps-body">
+                <!-- Sparkline chart -->
+                <div class="ps-chart-area">
+                  <div class="ps-chart-title">MSP Price Trend · 2024–2026</div>
+                  <svg class="ps-sparkline" viewBox="0 0 220 50" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <polyline points="0,40 30,36 60,38 90,28 120,30 150,18 180,14 220,10"
+                      stroke="rgba(196,163,90,0.3)" stroke-width="1.5" fill="none"/>
+                    <polyline points="0,40 30,36 60,38 90,28 120,30 150,18 180,14 220,10"
+                      stroke="url(#sg)" stroke-width="2" fill="none"/>
+                    <defs>
+                      <linearGradient id="sg" x1="0" y1="0" x2="220" y2="0" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#8B6914"/>
+                        <stop offset="100%" stop-color="#C4A35A"/>
+                      </linearGradient>
+                    </defs>
+                    <circle cx="220" cy="10" r="3" fill="#C4A35A"/>
+                  </svg>
+                  <div style="display:flex;justify-content:space-between;font-size:0.5rem;color:rgba(255,255,255,0.25);">
+                    <span>Jan '24</span><span>Jun '24</span><span>Jan '25</span><span>Now</span>
+                  </div>
+                </div>
+                <!-- Stock levels -->
+                <div class="ps-section-title">District Buffer Levels</div>
+                <div class="ps-stock-bar-wrap">
+                  <div class="ps-stock-label"><span class="ps-stock-name">Howrah</span><span class="ps-stock-pct">78%</span></div>
+                  <div class="ps-bar-track"><div class="ps-bar-fill" style="width:78%"></div></div>
+                </div>
+                <div class="ps-stock-bar-wrap">
+                  <div class="ps-stock-label"><span class="ps-stock-name">Murshidabad</span><span class="ps-stock-pct">45%</span></div>
+                  <div class="ps-bar-track"><div class="ps-bar-fill" style="width:45%;background:linear-gradient(90deg,#C4A35A,#E8D5A3)"></div></div>
+                </div>
+                <div class="ps-stock-bar-wrap">
+                  <div class="ps-stock-label"><span class="ps-stock-name">Burdwan</span><span class="ps-stock-pct">22%</span></div>
+                  <div class="ps-bar-track"><div class="ps-bar-fill" style="width:22%;background:linear-gradient(90deg,#BF360C,#FF7043)"></div></div>
+                </div>
+              </div>
+              <div class="ps-bottom-nav">
+                <div class="ps-nav-item"><span class="ps-nav-icon">📋</span>Overview</div>
+                <div class="ps-nav-item active"><span class="ps-nav-icon">📦</span>Stocks</div>
+                <div class="ps-nav-item"><span class="ps-nav-icon">📈</span>Reports</div>
+                <div class="ps-nav-item"><span class="ps-nav-icon">⚙️</span>Admin</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- annotation -->
+        <div class="phone-annotation">
+          <div class="annot-item">
+            <div class="annot-title">Buffer Alerts</div>
+            <div class="annot-text">Red threshold triggers automatic procurement from farmers at MSP floor.</div>
+          </div>
+          <div class="annot-item">
+            <div class="annot-title">Price History</div>
+            <div class="annot-text">Trend chart helps officers justify MSP adjustments with data.</div>
+          </div>
+          <div class="annot-item">
+            <div class="annot-title">District View</div>
+            <div class="annot-text">Granular district-level stock data for targeted procurement decisions.</div>
+          </div>
+        </div>
+
+      </div><!-- end stage -->
+    </div><!-- end app-mockup-section -->
+
+    <h3 style="color:var(--jute);font-family:'Playfair Display',serif;font-size:1.3rem;margin-bottom:1.5rem;">Testing Strategy</h3>
+    <div class="testing-grid">
+      <div class="testing-card">
+        <h3>Primary Testing Options</h3>
+        <ul>
+          <li>User interviews with jute farmers in West Bengal on price expectations and MSP awareness</li>
+          <li>Survey of small-scale manufacturers on willingness to pay premium under MSP guarantee</li>
+          <li>Role-play simulation of procurement cycle under MSP framework</li>
+          <li>Prototype digital platform for MSP announcements and procurement matching</li>
+        </ul>
+      </div>
+      <div class="testing-card">
+        <h3>Key Assumptions to Test</h3>
+        <ul>
+          <li>Farmers will increase jute cultivation if MSP is set at viable level</li>
+          <li>Manufacturers benefit more from price predictability than absolute price reduction</li>
+          <li>Government buffer stock infrastructure can scale to support the mechanism</li>
+          <li>Direct procurement between mills and cooperatives reduces cost significantly vs. middleman model</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ TEAM ═══ -->
+<section id="team">
+  <div class="section-inner">
+    <div class="section-label">The Team</div>
+    <h2 class="section-title">Who Made This</h2>
+    <p class="section-desc">A design thinking team from Mahindra University, united by the belief that the jute industry's systemic problems are design problems — and design thinking is how we solve them.</p>
+
+    <div class="team-grid">
+      <div class="team-card" style="border:2px solid var(--jute);position:relative;">
+        <div style="position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:var(--jute);color:var(--dark);font-family:'Space Mono',monospace;font-size:0.6rem;letter-spacing:0.1em;padding:0.2rem 0.7rem;border-radius:100px;white-space:nowrap;">🎙 Lead Interviewer</div>
+        <div class="team-avatar" style="background:linear-gradient(135deg,var(--jute),var(--jute-dark));">V</div>
+        <div class="team-name">Vasistha</div>
+        <div style="font-family:'Space Mono',monospace;font-size:0.6rem;color:var(--muted);margin-bottom:0.3rem;">SE24UECE042</div>
+        <div class="team-role">Lead Interviewer & Research</div>
+      </div>
+      <div class="team-card" style="border:2px solid var(--jute);position:relative;">
+        <div style="position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:var(--jute);color:var(--dark);font-family:'Space Mono',monospace;font-size:0.6rem;letter-spacing:0.1em;padding:0.2rem 0.7rem;border-radius:100px;white-space:nowrap;">🎙 Lead Interviewer</div>
+        <div class="team-avatar" style="background:linear-gradient(135deg,var(--jute),var(--jute-dark));">M</div>
+        <div class="team-name">Mihir</div>
+        <div style="font-family:'Space Mono',monospace;font-size:0.6rem;color:var(--muted);margin-bottom:0.3rem;">SE24UECE054</div>
+        <div class="team-role">Lead Interviewer & Data Collection</div>
+      </div>
+      <div class="team-card">
+        <div class="team-avatar">R</div>
+        <div class="team-name">Ruthvik</div>
+        <div style="font-family:'Space Mono',monospace;font-size:0.6rem;color:var(--muted);margin-bottom:0.3rem;">SE24UECM045</div>
+        <div class="team-role">Root Cause Analyst</div>
+      </div>
+      <div class="team-card">
+        <div class="team-avatar">Sh</div>
+        <div class="team-name">Shrihan</div>
+        <div style="font-family:'Space Mono',monospace;font-size:0.6rem;color:var(--muted);margin-bottom:0.3rem;">SE24UECE005</div>
+        <div class="team-role">Prototype Architect</div>
+      </div>
+      <div class="team-card">
+        <div class="team-avatar">An</div>
+        <div class="team-name">Anshuman</div>
+        <div style="font-family:'Space Mono',monospace;font-size:0.6rem;color:var(--muted);margin-bottom:0.3rem;">SE24UECE055</div>
+        <div class="team-role">Ideation & Brainwriting</div>
+      </div>
+      <div class="team-card">
+        <div class="team-avatar">L</div>
+        <div class="team-name">Lalitendra</div>
+        <div style="font-family:'Space Mono',monospace;font-size:0.6rem;color:var(--muted);margin-bottom:0.3rem;">SE24UECE068</div>
+        <div class="team-role">Persona & Journey Mapping</div>
+      </div>
+    </div>
+
+    <div style="margin-top:3rem;background:var(--dark);border-radius:16px;padding:2.5rem;border:1px solid rgba(196,163,90,0.2);">
+      <div style="font-family:'Space Mono',monospace;font-size:0.65rem;letter-spacing:0.25em;text-transform:uppercase;color:var(--jute);margin-bottom:1rem;">Field Work Highlights</div>
+      <h3 style="font-family:'Playfair Display',serif;font-size:1.4rem;color:white;margin-bottom:0.75rem;">Interviews Conducted by Our team</h3>
+      <p style="font-size:0.9rem;color:rgba(255,255,255,0.55);line-height:1.8;">Our team led all primary field interviews and data collection. They conducted in-depth conversations with a practicing jute bag manufacturer, gathering first-hand insights on raw material sourcing, workforce challenges, machinery limitations, and market dynamics — insights that directly shaped every phase of this project.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FOOTER ═══ -->
+<footer>
+  <p style="font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--jute);margin-bottom:0.5rem;">Fiber & Form</p>
+  <p>Design Thinking Course · <strong>Mahindra University</strong> · 2026</p>
+  <p style="margin-top:0.5rem;">Empathy → Define → Ideate → Prototype · Final Submission: May 15, 2026</p>
+</footer>
+
+<script>
+function toggleSession(header) {
+  const body = header.nextElementSibling;
+  body.classList.toggle('open');
+}
+</script>
+
+</body>
+</html>
